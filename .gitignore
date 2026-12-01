@@ -1,0 +1,32 @@
+# --- Keadaan agen / alat lokal, tidak untuk dibagikan -------------------------
+# .commandcode berisi izin shell, path lokal mesin, dan catatan belajar per mesin.
+# Isinya berbeda di setiap komputer, jadi jangan pernah masuk repositori.
+.commandcode/
+.commandcode*
+.cursor/
+.claude/
+.aider*
+.windsurf/
+.idea/
+.vscode/
+
+# --- Hasil generate -----------------------------------------------------------
+# script.json dibuat ulang oleh: cd design && node run.mjs
+# Ukurannya beberapa MB dan isinya identik dengan keluaran build.mjs.
+design/script.json
+design/*.jsonl
+
+# --- Sampah sistem dan editor --------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+__pycache__/
+*.py[cod]
+
+# --- Sementara ------------------------------------------------------------------
+*.log
+*.tmp
+/tmp/
