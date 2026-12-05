@@ -11,9 +11,10 @@
 .vscode/
 
 # --- Hasil generate -----------------------------------------------------------
-# script.json dibuat ulang oleh: cd design && node run.mjs
-# Ukurannya beberapa MB dan isinya identik dengan keluaran build.mjs.
+# script.json dan layout.json dibuat ulang oleh: cd design && node run.mjs
+# Isinya identik dengan keluaran build.mjs, jadi tidak perlu disimpan.
 design/script.json
+design/layout.json
 design/*.jsonl
 
 # --- Sampah sistem dan editor --------------------------------------------------

@@ -5162,4 +5162,30 @@ export function note({ x = 0, y = 960, w = 560, title, lines = [] }) {
   return card;
 }
 
+/* ------------------------------------------------------- judul blok kanvas */
+/* Penanda kelompok modul di kanvas. Bukan bagian antarmuka aplikasi: tidak dipakai
+   di dalam frame layar mana pun, hanya memberi nama pada satu baris modul supaya
+   kanvas bisa dipindai. Warna dan tipografinya sengaja berbeda dari layar agar tidak
+   pernah tertukar dengan hasil desain. */
+export const BAND_TITLE_H = 68;
+
+export function bandTitle({ x = 0, y = 0, w = 1440, title, subtitle, count }) {
+  /* Tinggi tetap, bukan 'hug': run.mjs memakai nilainya untuk menghitung posisi baris
+     berikutnya, jadi tinggi yang berubah-ubah akan membuat tata letak tidak terprediksi. */
+  const card = frame(null, {
+    x, y, w, h: BAND_TITLE_H, fill: T.primarySoft, stroke: T.primary, radius: 4,
+    layout: 'horizontal', gap: 16, pad: [0, 16, 0, 16], crossAlign: 'center',
+    name: `blok/${title}`
+  });
+
+  const left = frame(card, { w: 'fill', h: 'hug', layout: 'vertical', gap: 2 });
+  setP([left], { sizingV: 'hug' });
+  txt(left, title, 'h2', T.primaryHover);
+  if (subtitle) txt(left, subtitle, 'helper', T.muted);
+
+  if (count) txt(card, count, 'helperStrong', T.primaryHover, num());
+
+  return card;
+}
+
 export const script = () => C;

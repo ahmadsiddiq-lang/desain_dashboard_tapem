@@ -140,64 +140,64 @@ yang tidak terlihat. Itu memerlukan port kontrol.
 
 Port lain: `FIGCRAFT_CONTROL_PORT=9333 ./buka-figcraft.sh`, lalu samakan `--attach` di `mcp.json`.
 
-## 3. Kanvas Saat Ini
+## 3. Kanvas Saat Ini: Disusun Per Modul
 
-Tata letak dua kolom: layar di kolom kiri, rujukan di kolom kanan. Posisi dihitung di `design/run.mjs`
-lewat konstanta (`SCREEN_H` 900, `GAP` 280, `COL_RIGHT` 1520) dan pembantu `nextRow()`, bukan angka
-yang ditulis ulang di setiap panggilan.
+Diubah 5 Desember 2026. Sebelumnya kanvas satu kolom berisi 44 layar desktop (pitch 1.180px), lalu
+27 layar ponsel di bawahnya (pitch 1.700px): **2.240 × 94.560px**, rasio 42:1, dan layar ponsel
+terpisah lebih dari 50.000px dari versi desktopnya. Urutannya juga mengikuti urutan pengerjaan
+desain, bukan urutan menu aplikasi.
 
-| Frame | Posisi | Ukuran | Isi |
-|---|---|---|---|
-| `01 · Dashboard, Admin Utama` | x 0, y 0 | 1440 × 900 | Dashboard Admin Utama |
-| `02 · Dashboard, Atasan` | x 0, y 1180 | 1440 × 900 | Dashboard Atasan |
-| `03 · Dashboard, Staf` | x 0, y 2360 | 1440 × 900 | Dashboard Staf |
-| `04 · Surat Masuk, Daftar` | x 0, y 3540 | 1440 × 900 | Daftar surat masuk 10 baris + pagination |
-| `05 · Surat Masuk, Tambah` | x 0, y 4720 | 1440 × 900 | Form tambah + unggah dokumen |
-| `06 · Surat Masuk, Detail` | x 0, y 5900 | 1440 × 900 | Informasi, disposisi, pratinjau PDF |
-| `07 · Daftar Pegawai` | x 0, y 7080 | 1440 × 900 | Daftar pegawai 10 baris + pagination |
-| `08 · Detail Pegawai` | x 0, y 8260 | 1440 × 900 | Empat kartu: identitas, kepegawaian, kontak, akun |
-| `09 · Tambah Pegawai` | x 0, y 9440 | 1440 × 900 | Form pegawai + pilihan hubungan akun |
-| `10 · Disposisi, Berikan` | x 0, y 10620 | 1440 × 900 | Form disposisi + pratinjau surat |
-| `11 · Disposisi, Daftar` | x 0, y 11800 | 1440 × 900 | Daftar disposisi 10 baris + pagination |
-| `12 · Disposisi, Detail` | x 0, y 12980 | 1440 × 900 | Informasi, riwayat status, status WhatsApp, dokumen |
-| `00 · Token Desain` | x 1520, y 0 | 720 × 1166 | Lembar rujukan warna, tipografi, jarak, radius |
-| `13 · Surat Keluar, Daftar` | x 0, y 14160 | 1440 × 900 | Daftar surat keluar 10 baris, tiga status |
-| `14 · Surat Keluar, Buat Nomor` | x 0, y 15340 | 1440 × 900 | Form dua field wajib + penjelasan penomoran |
-| `15 · Surat Keluar, Nomor Dialokasikan` | x 0, y 16520 | 1440 × 900 | Nomor besar + Salin Nomor + data terkunci |
-| `16 · Surat Keluar, Lengkapi` | x 0, y 17700 | 1440 × 900 | Pelengkap metadata + unggah PDF final |
-| `17 · Surat Keluar, Detail` | x 0, y 18880 | 1440 × 900 | Informasi, pembatalan nomor, dokumen kosong |
-| `18 · Surat Keluar, Batalkan Nomor` | x 0, y 20060 | 1440 × 900 | Modal konfirmasi + alasan wajib |
-| `19 · Login` | x 0, y 21240 | 1440 × 900 | Kartu 400px, keadaan bersih |
-| `22 · Login, Galat` | x 0, y 22420 | 1440 × 900 | Pesan umum, tanpa menunjuk field |
-| `20 · Pengguna & Hak Akses, Daftar` | x 0, y 23600 | 1440 × 900 | Daftar pengguna 8 baris |
-| `21 · Pengguna, Atur Role` | x 0, y 24780 | 1440 × 900 | Role + izin per modul |
-| `23 · Pengguna, Konfirmasi Role` | x 0, y 25960 | 1440 × 900 | Modal konfirmasi ubah role |
-| `24 · Keadaan Kosong` | x 0, y 27140 | 1440 × 900 | Daftar kosong tanpa filter |
-| `25 · Keadaan Kosong, Filter Aktif` | x 0, y 28320 | 1440 × 900 | Tidak ada hasil + Atur Ulang Filter |
-| `26 · Keadaan Memuat` | x 0, y 29500 | 1440 × 900 | Kerangka datar 8 baris |
-| `27 · Keadaan Gagal` | x 0, y 30680 | 1440 × 900 | Alert bahaya + Coba Lagi |
-| `30 · Keadaan Validasi Gagal` | x 0, y 31860 | 1440 × 900 | Ringkasan galat + fokus field |
-| `28 · Keadaan Tidak Berwenang` | x 0, y 33040 | 1440 × 900 | Halaman Staf membuka halaman terlarang |
-| `29 · Keadaan Tidak Ditemukan` | x 0, y 34220 | 1440 × 900 | Data tidak ditemukan |
-| `42 · Dashboard, Admin` | x 0, y 1180 | 1440 × 900 | Dashboard peran Admin |
-| `31 · Filter, Surat Masuk` | x 0, y 35400 | 1440 × 900 | Panel filter terbuka |
-| `32 · Filter, Surat Keluar` | x 0, y 36580 | 1440 × 900 | Panel filter terbuka |
-| `33 · Filter, Disposisi` | x 0, y 37760 | 1440 × 900 | Panel filter terbuka |
-| `34 · Filter, Pegawai` | x 0, y 38940 | 1440 × 900 | Panel filter terbuka |
-| `35 · Filter, Pengguna` | x 0, y 40120 | 1440 × 900 | Panel filter terbuka |
-| `36 · Nota Dinas, Daftar` | x 0, y 41300 | 1440 × 900 | Daftar nota dinas 6 baris |
-| `37 · Nota Dinas, Tambah` | x 0, y 42480 | 1440 × 900 | Form + ketentuan penomoran |
-| `38 · Nota Dinas, Detail` | x 0, y 43660 | 1440 × 900 | Informasi, pembatalan, dokumen |
-| `39 · Nota Dinas, Batalkan` | x 0, y 44840 | 1440 × 900 | Modal konfirmasi pembatalan |
-| `40 · Filter, Nota Dinas` | x 0, y 46020 | 1440 × 900 | Panel filter terbuka |
-| `41 · Konfirmasi Keluar` | x 0, y 47200 | 1440 × 900 | Modal konfirmasi keluar |
-| `Catatan pembangunan, Tahap 1 sampai 10` | x 1520, y 1206 | 720 × 776 | Catatan ringkas di kanvas |
+Sekarang kanvas **disusun per modul** mengikuti urutan sidebar. Satu blok = satu modul, dan di
+dalam blok itu:
 
-Catatan kanvas sengaja ditaruh di kolom kanan, bukan di celah antara layar. Alasannya: catatan
-memakai tinggi `hug`, jadi tingginya bertambah setiap baris ditambah. Saat masih 8 baris tingginya
-200px dan muat di celah 280px antara Admin dan Atasan; setelah menjadi 10 baris tingginya 248px
-sehingga ujungnya di y 1188 melewati Atasan yang mulai di y 1180, dan catatan menutupi layar itu.
-Di kolom kanan tidak ada isi lain di bawah catatan, jadi masalahnya tidak akan berulang.
+```
+    [ judul blok ]
+    [ desktop ] [ desktop ] [ desktop ] ...   ← berderet horizontal, mengikuti alur kerja
+    [ ponsel  ] [ ponsel  ] [ ponsel  ] ...   ← alur yang sama, versi 360px
+```
+
+`design/run.mjs` memakai satu pembantu `band({ title, desktop, mobile })`. Tiap layar didaftarkan
+lewat `D()` (desktop 1440×900) atau `M()` (ponsel 360px). Konstanta: `GAP` 96px antar layar,
+`ROW_GAP` 96px antar baris desktop-ponsel, `BAND_GAP` 160px antar blok, `TITLE_GAP` 40px.
+Tinggi baris mengikuti layar tertinggi di baris itu, jadi tidak ada ruang mati seperti pitch tetap.
+
+Hasil: **2.240 → 10.656px lebar, 94.560 → 21.714px tinggi**, rasio turun dari 42:1 ke 2:1.
+Frame bertambah dari 71 menjadi 81 karena 10 judul blok ditambahkan (`bandTitle()`, tinggi tetap
+68px, warna hijau-muda supaya tidak pernah tertukar dengan layar aplikasi).
+
+| Blok | Desktop | Ponsel |
+|---|---|---|
+| Login dan Sesi | Login, Login Galat, Konfirmasi Keluar | 2 |
+| Dashboard | Admin Utama, Admin, Atasan, Staf | 4 (termasuk Drawer) |
+| E-Surat · Surat Masuk | Daftar, Tambah, Detail, Filter | 4 (termasuk Panel Filter) |
+| E-Surat · Surat Keluar | Daftar, Buat Nomor, Nomor Dialokasikan, Lengkapi, Detail, Batalkan, Filter | 5 |
+| E-Surat · Nota Dinas | Daftar, Tambah, Detail, Batalkan, Filter | 3 |
+| E-Surat · Disposisi | Daftar, Berikan, Detail, Filter | 3 |
+| Daftar Pegawai | Daftar, Detail, Tambah, Filter | 3 |
+| Pengguna & Hak Akses | Daftar, Atur Role, Konfirmasi Role, Filter | 3 |
+| Keadaan Antarmuka | 7 keadaan, lintas modul | belum ada |
+| Rujukan | Token Desain, Catatan pembangunan | bukan layar aplikasi |
+
+### Tinggi layar ponsel
+
+Layar ponsel bertinggi `hug`: tingginya baru diketahui **setelah** FigCraft menata letak, sedangkan
+`run.mjs` menyusun kanvas sebelum itu. Layar desktop selalu 900px, jadi hanya ponsel yang perlu
+diukur. Tinggi nyata tiap layar ponsel ditulis pada `MOBILE_HEIGHTS` di `run.mjs` (diukur dari
+build), dan hanya bergantung pada **isi** layar, bukan posisinya, sehingga tetap benar walau
+layarnya berpindah baris.
+
+Agar angka itu tidak diam-diam usang, `run.mjs` juga menulis `design/layout.json` berisi tinggi
+yang **diasumsikan** untuk setiap frame. `node verify.mjs` membandingkannya dengan tinggi hasil
+build dan **gagal** bila selisihnya lebih dari 1px. Jadi bila isi sebuah layar ponsel diubah,
+`verify.mjs` menunjuk layar mana yang tingginya bergeser, dan `MOBILE_HEIGHTS` diperbarui dengan
+angka dari laporan itu.
+
+`verify.mjs` juga menolak celah horizontal lebih dari 140px di dalam satu baris, supaya ruang mati
+seperti pitch tetap lama tidak kembali.
+
+Semua 70 layar lama **identik piksel** setelah tata ulang; hanya frame `Catatan pembangunan` yang
+berubah, karena barisnya disusun ulang mengikuti urutan modul. Diverifikasi dengan
+`compare -metric AE` per frame, bukan dengan melihat gambar pada zoom kecil.
 
 Kalau nanti ada catatan atau layar baru, periksa tabrakan dengan menghitung kotak frame
 (`x..x+width`, `y..y+height`), bukan hanya melihat gambar pada zoom kecil.

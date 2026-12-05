@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const FILE = new URL('../dashboard-tapem.figcraft', import.meta.url).pathname;
+const LAYOUT = new URL('./layout.json', import.meta.url).pathname;
 
 const doc = JSON.parse(
   execFileSync('unzip', ['-p', FILE, 'document.json'], { maxBuffer: 64 * 1024 * 1024 })
@@ -102,6 +103,52 @@ if (overflow.length) {
   failed = true;
   console.error('\nTEKS MELEWATI KOTAK:');
   overflow.forEach(o => console.error('  ' + o));
+}
+
+/* Tinggi yang DIASUMSIKAN run.mjs untuk menyusun tata letak harus cocok dengan tinggi
+   hasil build. Layar ponsel bertinggi 'hug': bila isinya berubah, tingginya ikut berubah,
+   sedangkan run.mjs memakai angka tetap. Tanpa pemeriksaan ini, perubahan isi satu layar
+   ponsel akan menggeser seluruh kanvas di bawahnya tanpa ada yang memberi tahu. */
+const assumed = JSON.parse(readFileSync(LAYOUT, 'utf8'));
+const realH = new Map(boxes.map(b => [b.name, b.h]));
+const drift = [];
+for (const a of assumed) {
+  const r = realH.get(a.name);
+  if (r === undefined) { drift.push(`${a.name}: tidak ditemukan di hasil build`); continue; }
+  if (Math.abs(r - a.h) > 1) {
+    drift.push(`${a.name}: diasumsikan ${a.h}px, hasil build ${Math.round(r)}px`);
+  }
+}
+if (drift.length) {
+  failed = true;
+  console.error('\nTINGGI LAYAR BERUBAH (perbarui MOBILE_HEIGHTS di run.mjs):');
+  drift.forEach(d => console.error('  ' + d));
+}
+
+/* Jarak antar frame dalam satu baris adalah GAP (96px). Celah yang jauh lebih besar
+   dari itu berarti ada ruang mati. Ambang 140px memberi kelonggaran untuk pembulatan
+   tanpa meloloskan celah mati. Kelompokkan frame per baris (y sama). */
+const MIN_GAP = 140;
+const byY = new Map();
+boxes.forEach(b => {
+  const k = Math.round(b.y);
+  if (!byY.has(k)) byY.set(k, []);
+  byY.get(k).push(b);
+});
+const bigGap = [];
+byY.forEach(list => {
+  if (list.length < 2) return;
+  const sorted = [...list].sort((a, b) => a.x - b.x);
+  sorted.forEach((b, i) => {
+    if (i === sorted.length - 1) return;
+    const gap = sorted[i + 1].x - (b.x + b.w);
+    if (gap > MIN_GAP + 1) bigGap.push(`${b.name} ke ${sorted[i + 1].name}: ${Math.round(gap)}px`);
+  });
+});
+if (bigGap.length) {
+  failed = true;
+  console.error('\nCELAH BERLEBIHAN DI DALAM SATU BARIS:');
+  bigGap.forEach(g => console.error('  ' + g));
 }
 
 if (failed) {

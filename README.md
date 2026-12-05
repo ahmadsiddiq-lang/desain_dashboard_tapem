@@ -45,10 +45,15 @@ hasil auto layout:
 
 - tabrakan antar frame tingkat atas,
 - frame yang keluar dari kanvas atau tidak bernama,
-- teks yang lebih lebar dari kotak induknya.
+- teks yang lebih lebar dari kotak induknya,
+- **tinggi layar yang bergeser**: tinggi ponsel bertinggi `hug` baru diketahui setelah build,
+  sedangkan `run.mjs` memakai angka tetap dari build sebelumnya. Bila isi sebuah layar berubah,
+  tinggi hasil build berbeda dari yang diasumsikan, dan laporan menunjuk layar mana
+  (`layout.json` menyimpan angka yang diasumsikan itu),
+- celah horizontal lebih dari 140px di dalam satu baris, supaya ruang mati tidak kembali.
 
-Perintah ini keluar dengan kode 1 bila ada masalah. **Jangan lewati langkah ini**: tiga kelas cacat
-di atas pernah terjadi dan hanya tertangkap lewat pemeriksaan ini, bukan dengan membaca kode.
+Perintah ini keluar dengan kode 1 bila ada masalah. **Jangan lewati langkah ini**: keempat kelas
+cacat pertama pernah terjadi dan hanya tertangkap lewat pemeriksaan ini, bukan dengan membaca kode.
 
 ## Melihat hasil di FigCraft
 
@@ -67,28 +72,30 @@ Bila FigCraft sudah terbuka tanpa port kontrol, tutup dulu jendelanya lalu jalan
 |---|---|
 | `build.mjs` | Seluruh token, komponen, dan layar. Berkas terpenting di repositori ini |
 | `icons.mjs` | Path ikon Lucide beserta pemeriksa validitas path |
-| `run.mjs` | Menyusun `script.json` dan menata posisi frame di kanvas |
+| `run.mjs` | Menyusun `script.json`, `layout.json`, dan menata posisi frame di kanvas per modul |
 | `verify.mjs` | Pemeriksa hasil build |
 | `script.json` | Hasil generate; tidak disimpan di repositori karena dibuat ulang oleh `run.mjs` |
+| `layout.json` | Hasil generate; tinggi layar yang diasumsikan tata letak, dibaca `verify.mjs` |
 
 Setiap layar adalah satu fungsi ekspor di `build.mjs`. Menambah layar berarti menambah fungsi di
-sana dan memanggilnya di `run.mjs`, bukan menyalin gaya tabel atau tombol.
+sana dan mendaftarkannya di `run.mjs` lewat `D()` (desktop) atau `M()` (ponsel) di dalam blok
+modulnya, bukan menyalin gaya tabel atau tombol.
 
 ## Cakupan desain saat ini
 
-Empat puluh tiga frame di kanvas, mencakup:
+81 frame di kanvas: 71 layar (44 desktop 1440px dan 27 ponsel 360px) ditambah 10 judul blok modul.
+Kanvas disusun **per modul** mengikuti urutan sidebar. Setiap blok berisi judul, satu baris layar
+desktop mengikuti alur kerja, dan satu baris layar ponsel dari alur yang sama.
 
-- **Dashboard** untuk tiga peran: Admin Utama, Atasan, Staf.
-- **E-Surat**: Surat Masuk (daftar, tambah, detail), Surat Keluar (daftar, buat nomor, nomor
-  dialokasikan, lengkapi pencatatan, detail, batalkan), **Nota Dinas** (daftar, tambah, detail,
-  batalkan), dan Disposisi (berikan, daftar, detail).
-- **Daftar Pegawai**: daftar, detail, tambah.
-- **Login** beserta keadaan galatnya.
-- **Pengguna & Hak Akses**: daftar pengguna, atur role, konfirmasi role.
+- **Login dan sesi**: masuk, galat masuk, konfirmasi keluar.
+- **Dashboard** untuk empat peran: Admin Utama, Admin, Atasan, Staf.
+- **E-Surat**: Surat Masuk (daftar, tambah, detail, filter), Surat Keluar (daftar, buat nomor,
+  nomor dialokasikan, lengkapi pencatatan, detail, batalkan, filter), **Nota Dinas** (daftar,
+  tambah, detail, batalkan, filter), dan Disposisi (daftar, berikan, detail, filter).
+- **Daftar Pegawai**: daftar, detail, tambah, filter.
+- **Pengguna & Hak Akses**: daftar pengguna, atur role, konfirmasi role, filter.
 - **Keadaan antarmuka**: kosong, kosong karena filter, memuat, gagal, validasi gagal, tidak
   berwenang, tidak ditemukan.
-- **Panel filter** untuk setiap daftar.
-- **Konfirmasi keluar** dari sesi.
 
 Rincian per frame, termasuk posisi di kanvas dan catatan cacat yang pernah diperbaiki, ada di
 `SESSION.md`.
