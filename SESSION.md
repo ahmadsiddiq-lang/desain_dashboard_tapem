@@ -8,8 +8,9 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile) selesai untuk tujuh kelompok, termasuk empat modul lengkap
-(Surat Keluar, Nota Dinas, Pegawai, Disposisi). Dua puluh empat layar mobile tersedia.**
+Status: **Tahap 13 (versi mobile) selesai untuk delapan kelompok. Semua modul punya versi
+mobile: Surat Masuk, Surat Keluar, Nota Dinas, Pegawai, Disposisi, Pengguna & Hak Akses,
+tiga dashboard, dan login. Dua puluh tujuh layar mobile tersedia.**
 
 ---
 
@@ -917,6 +918,9 @@ tersulit untuk layar sempit.
 | `63 · Mobile, Disposisi Daftar` | Tabel 1128px bergulir, 4 baris empat status |
 | `64 · Mobile, Disposisi Berikan` | Form satu kolom, surat dipecah dua field |
 | `65 · Mobile, Disposisi Detail` | Informasi, instruksi, riwayat, status WhatsApp |
+| `66 · Mobile, Pengguna Daftar` | Tabel 1128px bergulir |
+| `67 · Mobile, Pengguna Atur Role` | Role + izin per modul, satu kolom |
+| `68 · Mobile, Pengguna Konfirmasi Role` | Modal selebar layar dikurangi 24px |
 
 ### Yang berubah dibanding versi desktop
 
@@ -1152,6 +1156,35 @@ Dua kesalahan saya sendiri di tahap ini, keduanya tertangkap pemeriksa:
 
 - `verify.mjs`: 68 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
 - Regresi: **44 frame desktop identik piksel per piksel**.
+
+
+### Kelompok kesembilan: modul Pengguna & Hak Akses
+
+Modul terakhir yang belum punya versi mobile. Dengan ini **semua modul di PRD punya versi desktop
+dan ponsel**.
+
+| Hal | Keputusan |
+|---|---|
+| Daftar | kolom persis UI_UX 5.8, tabel 1128px dalam wadah bergulir |
+| Atur Role | informasi akun, pilihan role, lalu izin per modul ditumpuk |
+| Atur Role | kotak centang **satu kolom**, bukan dua seperti desktop: label terpanjang "Membatalkan nomor surat keluar" tidak muat di setengah lebar 328px |
+| Konfirmasi Role | modal 480px tidak muat; lebarnya 336px (layar dikurangi 24px), tombol ditumpuk |
+
+### Cacat yang ditemukan saat render dan diperbaiki untuk desktop juga
+
+| Cacat | Penyebab dan perbaikan |
+|---|---|
+| Tanda centang **menembus kotak** 16px | Ikon 12px dengan stroke 2,5: path centang selebar 20 unit dan garisnya keluar dari kotak. Diganti ikon 10px dengan stroke 1,75, pas di dalam kotak |
+
+Cacat ini juga ada di **desktop** sejak awal, bukan hanya di mobile. Karena itu frame 21 desktop
+ikut berubah, dan itu memang perbaikan. Dibandingkan berdampingan: centang lama keluar di sudut kiri
+atas dan kanan bawah, yang baru rapi di dalam.
+
+### Verifikasi
+
+- `verify.mjs`: 71 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: 43 dari 44 frame desktop identik; frame 21 berubah karena perbaikan centang.
+- Audit simpul: tidak ada frame mobile yang runtuh.
 
 ### Sisa pekerjaan mobile
 

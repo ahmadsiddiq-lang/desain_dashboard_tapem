@@ -2967,7 +2967,7 @@ export function penggunaAturRole({ x = 0, y = 0 } = {}) {
       });
       if (on) {
         /* Tanda centang digambar sebagai ikon di dalam kotak, bukan karakter. */
-        icon(box, 'check', 12, T.inverse, 2.5);
+        icon(box, 'check', 10, T.inverse, 1.75);
       }
       txt(row, label, 'bodySm', T.text);
     });
@@ -4857,6 +4857,229 @@ export function mobileDisposisiDetail({ x = 0, y = 0 } = {}) {
   button(content, 'Kirim Ulang', { variant: 'secondary', iconName: 'send', width: 'fill' });
 
   button(content, 'Lihat Surat Masuk', { variant: 'secondary', iconName: 'arrow-left', width: 'fill' });
+
+  return content;
+}
+
+
+/* ==================== 66 · Mobile: Pengguna & Hak Akses, Daftar */
+/* Kolom persis UI_UX 5.8. Tabel tetap 1128px di dalam wadah bergulir; kolom Aksi
+   berada di ujung kanan, jadi gulir mendatar memang diperlukan. */
+export function mobilePenggunaDaftar({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '66 · Mobile, Pengguna Daftar',
+    crumb: crumbText(['Pengguna & Hak Akses']), active: 'pengguna', mobile: true
+  });
+
+  txt(content, 'Pengguna & Hak Akses', 'h1', T.text);
+  txt(content, 'Data per 24 November 2026', 'helper', T.mutedOnBg);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Tabel Pengguna'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari nama atau username', 'body', T.muted);
+  const filterBtn = frame(bar, {
+    w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+  });
+  icon(filterBtn, 'filter', 16, T.text);
+
+  const scroller = frame(card, { w: 'fill', h: 'hug', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+  setP([scroller], { sizingV: 'hug' });
+  const table = frame(scroller, { w: 1128, h: 'hug', layout: 'vertical', name: 'Tabel' });
+  setP([table], { sizingV: 'hug' });
+
+  const cols = [
+    { l: 'Nama', w: 400 },
+    { l: 'Username', w: 240 },
+    { l: 'Role', w: 180 },
+    { l: 'Status Akun', w: 160 },
+    { l: 'Aksi', w: 148, align: 'right' }
+  ];
+
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  cols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal', mainAlign: c.align === 'right' ? 'max' : 'min' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'hug', layout: 'vertical', name: 'tbody' });
+  setP([body], { sizingV: 'hug' });
+
+  const mrows = [
+    ['Pegawai Contoh 1', 'pegawai.contoh1', 'Admin Utama', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 2', 'pegawai.contoh2', 'Admin', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 8', 'pegawai.contoh8', 'Atasan', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 3', 'pegawai.contoh3', 'Staf', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 5', 'pegawai.contoh5', 'Staf', tag('Nonaktif', 'neutral')]
+  ];
+
+  mrows.forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    tableCell(row, cells[0], cols[0]);
+    tableCell(row, { v: cells[1], style: 'bodySm', color: T.muted }, cols[1]);
+    tableCell(row, cells[2], cols[2]);
+    tableCell(row, cells[3], cols[3]);
+    tableCell(row, act('Atur role', 'shield-check'), cols[4]);
+  });
+
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, '1-8 dari 8', 'helper', T.muted, num());
+
+  return content;
+}
+
+/* ======================= 67 · Mobile: Pengguna, Atur Role */
+/* Isi mengikuti UI_UX 5.8 ditumpuk: informasi akun, pilihan role, lalu izin per modul.
+   Kotak centang memakai SATU kolom, bukan dua seperti desktop: dalam 328px, dua kolom
+   membuat label seperti "Membatalkan nomor surat keluar" terpotong. */
+export function mobilePenggunaAturRole({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '67 · Mobile, Pengguna Atur Role',
+    crumb: crumbText(['Pengguna & Hak Akses', 'Atur Role']), active: 'pengguna', mobile: true
+  });
+
+  txt(content, 'Atur Role: Pegawai Contoh 2', 'h1', T.text);
+
+  infoCard(content, 'Informasi Akun', [
+    ['Nama', 'Pegawai Contoh 2'],
+    ['Username', 'pegawai.contoh2'],
+    ['Email', 'pegawai.contoh2@contoh.go.id'],
+    ['Status Akun', 'Aktif', 'ok']
+  ], { labelW: 108, gap: 8 });
+
+  const roleCard = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Role Pengguna'
+  });
+  setP([roleCard], { sizingV: 'hug' });
+  txt(roleCard, 'Role', 'h3', T.text);
+  hline(roleCard);
+  paragraph(roleCard, 'Role menentukan izin awal. Izin rinci diatur pada daftar di bawah.',
+    'helper', T.muted, 'fill');
+
+  [['Admin Utama', false], ['Admin', true], ['Atasan', false], ['Staf', false]].forEach(([label, chosen]) => {
+    const opt = frame(roleCard, { w: 'fill', h: 24, layout: 'horizontal', gap: 8, crossAlign: 'center', name: `role/${label}` });
+    frame(opt, {
+      w: 16, h: 16, fill: chosen ? T.primary : T.surface,
+      stroke: chosen ? undefined : T.borderStrong, radius: 4, name: 'radio'
+    });
+    txt(opt, label, 'body', T.text);
+  });
+
+  alertBox(roleCard, {
+    tone: 'info',
+    message: 'Perubahan role dan permission dicatat pada audit log beserta pengguna yang mengubahnya.'
+  });
+
+  const groups = [
+    ['E-Surat', [
+      ['Melihat surat masuk', true], ['Menambahkan surat masuk', true],
+      ['Mengubah surat masuk', true], ['Menghapus surat masuk', false],
+      ['Memberikan disposisi', false], ['Memperbarui tindak lanjut', true],
+      ['Membuat surat keluar', true], ['Membatalkan nomor surat keluar', false]
+    ]],
+    ['Pegawai', [
+      ['Melihat data pegawai', true], ['Menambah data pegawai', true], ['Mengubah data pegawai', false]
+    ]],
+    ['Pengguna', [
+      ['Melihat daftar pengguna', true], ['Mengelola pengguna', false],
+      ['Mengatur role dan permission', false]
+    ]]
+  ];
+
+  groups.forEach(([modul, items]) => {
+    const g = frame(content, {
+      w: 'fill', h: 'hug', layout: 'vertical', gap: 10, pad: 16,
+      fill: T.surface, stroke: T.border, radius: 4, name: `permission/${modul}`
+    });
+    setP([g], { sizingV: 'hug' });
+
+    const gh = frame(g, { w: 'fill', h: 22, layout: 'horizontal', crossAlign: 'center', gap: 8 });
+    txt(gh, modul, 'h3', T.text);
+    frame(gh, { w: 'fill', h: 1 });
+    const granted = items.filter(([, on]) => on).length;
+    txt(gh, `${granted} dari ${items.length} izin`, 'helper', T.muted, num());
+
+    /* Satu kolom: label izin terpanjang butuh lebih dari 160px. */
+    const list = frame(g, { w: 'fill', h: 'hug', layout: 'vertical', gap: 8, name: 'izin' });
+    setP([list], { sizingV: 'hug' });
+
+    items.forEach(([label, on]) => {
+      const row = frame(list, { w: 'fill', h: 24, layout: 'horizontal', gap: 8, crossAlign: 'center' });
+      const box = frame(row, {
+        w: 16, h: 16, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+        fill: on ? T.primary : T.surface, stroke: on ? undefined : T.borderStrong,
+        radius: 4, name: on ? 'centang/aktif' : 'centang/kosong'
+      });
+      if (on) icon(box, 'check', 10, T.inverse, 1.75);
+      txt(row, label, 'bodySm', T.text);
+    });
+  });
+
+  button(content, 'Simpan Perubahan', { iconName: 'check', width: 'fill' });
+
+  return content;
+}
+
+/* ================= 68 · Mobile: Pengguna, Konfirmasi Role */
+/* Modal 480px tidak muat di 360px, jadi lebarnya selebar layar dikurangi 24px,
+   dan tombol ditumpuk. */
+export function mobilePenggunaUbahRole({ x = 0, y = 0 } = {}) {
+  const { screen, content } = screenShell({
+    x, y, name: '68 · Mobile, Pengguna Konfirmasi Role',
+    crumb: crumbText(['Pengguna & Hak Akses', 'Atur Role']), active: 'pengguna', mobile: true
+  });
+
+  txt(content, 'Atur Role: Pegawai Contoh 2', 'h1', T.text);
+  infoCard(content, 'Informasi Akun', [
+    ['Nama', 'Pegawai Contoh 2'],
+    ['Username', 'pegawai.contoh2']
+  ], { labelW: 108, gap: 8 });
+
+  const overlay = frame(screen, {
+    w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay'
+  });
+
+  const modal = frame(overlay, {
+    w: MOBILE_W - 24, h: 'hug', x: 12, y: 200, absolute: true,
+    layout: 'vertical', gap: 16, pad: 20, fill: T.surface, stroke: T.border, radius: 4,
+    shadow: SHADOW_MODAL, name: 'Modal/Ubah Role'
+  });
+  setP([modal], { sizingV: 'hug' });
+
+  txt(modal, 'Ubah Role Pengguna', 'h2', T.text);
+  paragraph(modal,
+    'Role Pegawai Contoh 2 akan diubah dari Staf menjadi Admin. Izin yang berlaku mengikuti role baru, dan perubahan ini dicatat pada audit log.',
+    'body', T.text, 'fill');
+
+  infoCard(modal, 'Perubahan', [
+    ['Role lama', 'Staf'],
+    ['Role baru', 'Admin'],
+    ['Diubah oleh', 'Pegawai Contoh 1']
+  ], { labelW: 96, gap: 8 });
+
+  /* Dua tombol ditumpuk: sejajar, "Ubah Role" akan menyempit di bawah 160px. */
+  button(modal, 'Ubah Role', { width: 'fill' });
+  button(modal, 'Batal', { variant: 'secondary', width: 'fill' });
 
   return content;
 }

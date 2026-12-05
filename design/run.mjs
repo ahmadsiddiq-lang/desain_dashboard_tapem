@@ -19,7 +19,8 @@ import {
   mobileSuratKeluarLengkapi, mobileSuratKeluarDetail,
   mobileNotaDinasDaftar, mobileNotaDinasTambah, mobileNotaDinasDetail,
   mobilePegawaiDaftar, mobilePegawaiDetail, mobilePegawaiTambah,
-  mobileDisposisiDaftar, mobileDisposisiBerikan, mobileDisposisiDetail
+  mobileDisposisiDaftar, mobileDisposisiBerikan, mobileDisposisiDetail,
+  mobilePenggunaDaftar, mobilePenggunaAturRole, mobilePenggunaUbahRole
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -220,6 +221,9 @@ mobileRow((y) => mobilePegawaiTambah({ x: COL_LEFT, y }));
 mobileRow((y) => mobileDisposisiDaftar({ x: COL_LEFT, y }));
 mobileRow((y) => mobileDisposisiBerikan({ x: COL_LEFT, y }));
 mobileRow((y) => mobileDisposisiDetail({ x: COL_LEFT, y }));
+mobileRow((y) => mobilePenggunaDaftar({ x: COL_LEFT, y }));
+mobileRow((y) => mobilePenggunaAturRole({ x: COL_LEFT, y }));
+mobileRow((y) => mobilePenggunaUbahRole({ x: COL_LEFT, y }));
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });
