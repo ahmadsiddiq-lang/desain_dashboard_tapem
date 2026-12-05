@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile, bertahap) selesai untuk dua kelompok: pola utama (daftar,
-drawer, form, detail, filter) dan dashboard serta login. Delapan layar mobile tersedia.**
+Status: **Tahap 13 (versi mobile, bertahap) selesai untuk tiga kelompok: pola utama, dashboard
+Admin Utama dan login, serta dashboard Atasan dan Staf. Sepuluh layar mobile tersedia.**
 
 ---
 
@@ -901,6 +901,8 @@ tersulit untuk layar sempit.
 | `48 · Mobile, Dashboard` | Kartu 2 per baris, dua panel ditumpuk |
 | `49 · Mobile, Login` | Kartu selebar layar, tombol Masuk selebar penuh |
 | `49 · Mobile, Login Galat` | Keadaan galat login |
+| `50 · Mobile, Dashboard Atasan` | Kartu 2 per baris, dua panel ditumpuk |
+| `51 · Mobile, Dashboard Staf` | Kartu 2 per baris, panel Disposisi saya bergulir |
 
 ### Yang berubah dibanding versi desktop
 
@@ -982,11 +984,37 @@ Hitungannya dicatat di komentar fungsi: 180 + 12 + 258 + 12 + 214 = 676 dari 712
 - Regresi: **49 layar lama identik piksel per piksel**.
 - Dashboard mobile: panel terakhir berakhir di y 778 dari 800, tidak terpotong.
 
+
+### Kelompok keempat: dashboard Atasan dan Staf
+
+Isi mengikuti UI_UX 5.2 untuk masing-masing peran; tidak ada kartu atau panel tambahan.
+
+| Hal | Keputusan |
+|---|---|
+| Atasan | kartu 2 per baris, panel Surat masuk terbaru dan Disposisi belum ditindaklanjuti ditumpuk |
+| Staf | satu panel Disposisi saya, empat kolom dalam wadah bergulir 640px |
+| Jumlah baris | dibatasi 3 dan 2 baris agar susunan terbaca utuh dalam satu viewport |
+
+### Cacat yang ditemukan saat render dan sudah diperbaiki
+
+| Cacat | Penyebab dan perbaikan |
+|---|---|
+| Panel Disposisi saya menyisakan ruang kosong besar di bawah 3 baris | Kartu, wadah gulir, dan tbody memakai `h: 'fill'`, sehingga tabel melar mengisi 300px padahal isinya 168px. Ketiganya diubah ke `hug` |
+
+Setelah perbaikan, ujung panel Staf berada di 648 dari 800px, tidak ada ruang kosong.
+
+### Verifikasi
+
+- `verify.mjs`: 54 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: **52 layar lama identik piksel per piksel**.
+- Dashboard Atasan berakhir di y 778, Staf di y 648; keduanya di dalam 800px.
+
 ### Sisa pekerjaan mobile
 
 Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
-dan filter. Yang belum punya versi mobile: dashboard Atasan dan Staf, modul pegawai, pengguna, disposisi,
-nota dinas, keadaan kosong dan galat, serta panel filter tiap modul selain surat masuk.
+dan filter. Yang belum punya versi mobile: modul pegawai, pengguna, disposisi, nota dinas, surat keluar,
+keadaan kosong dan galat, serta panel filter modul selain surat masuk. Ketiga dashboard dan
+autentikasi sudah lengkap.
 
 Delapan layar yang ada mewakili semua pola: navigasi, daftar bergulir, form, detail, filter,
 ringkasan, dan autentikasi. Sisanya mengikuti pola yang sama, jadi dapat dikerjakan per modul

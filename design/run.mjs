@@ -14,7 +14,7 @@ import {
   notaDinasDaftar, notaDinasTambah, notaDinasDetail, notaDinasBatalkan, filterNotaDinas,
   konfirmasiKeluar, dashboardAdminRole, mobileSuratMasukDaftar,
   mobileDrawer, mobileSuratMasukTambah, mobileSuratMasukDetail, mobileFilter,
-  mobileDashboard, mobileLogin
+  mobileDashboard, mobileLogin, mobileDashboardAtasan, mobileDashboardStaf
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -184,6 +184,12 @@ const yMobileLoginGalat = nextRow();
 mobileDashboard({ x: COL_LEFT, y: yMobileDash });
 mobileLogin({ x: COL_LEFT, y: yMobileLogin });
 mobileLogin({ x: COL_LEFT, y: yMobileLoginGalat, galat: true });
+
+const yMobileDashAtasan = nextRow();
+const yMobileDashStaf = nextRow();
+
+mobileDashboardAtasan({ x: COL_LEFT, y: yMobileDashAtasan });
+mobileDashboardStaf({ x: COL_LEFT, y: yMobileDashStaf });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

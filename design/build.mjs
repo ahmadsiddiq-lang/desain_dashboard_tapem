@@ -3706,6 +3706,140 @@ export function mobileLogin({ x = 0, y = 0, galat = false } = {}) {
   return screen;
 }
 
+/* ==================== 50 · Mobile: Dashboard, Atasan */
+/* Isi mengikuti UI_UX 5.2 untuk Atasan, ditumpuk satu kolom. Kartu ringkasan 2 per baris.
+   Tiga panel di desktop menjadi tiga panel berurutan, dengan jumlah baris dibatasi agar
+   susunannya terbaca utuh dalam satu viewport (halaman sebenarnya bergulir). */
+export function mobileDashboardAtasan({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '50 · Mobile, Dashboard Atasan', crumb: 'Dashboard', active: 'dashboard',
+    user: { name: 'Pegawai Contoh 8', role: 'Atasan' }, pengguna: false, mobile: true
+  });
+
+  txt(content, 'Dashboard', 'h1', T.text);
+  txt(content, 'Data per 24 November 2026', 'helper', T.mutedOnBg);
+
+  const stats = frame(content, {
+    w: 'fill', h: 'hug', layout: 'grid', gridColumns: 2, gridRows: 2,
+    columnTracks: ['1fr', '1fr'], gap: 12, crossGap: 12, name: 'Ringkasan'
+  });
+  setP([stats], { sizingV: 'hug' });
+  [['Surat Masuk', '128'], ['Disposisi belum selesai', '9'], ['Mendekati tenggat', '3'], ['Surat Keluar', '96']]
+    .forEach(([label, value]) => statCard(stats, label, value));
+
+  dataPanel(content, {
+    name: 'Surat masuk terbaru',
+    width: 'fill',
+    cols: [
+      { l: 'Asal Surat', w: 148 },
+      { l: 'Tgl. Diterima', w: 132 }
+    ],
+    rows: [
+      [{ v: 'Instansi Contoh 1', style: 'bodySm' }, { v: '22 November 2026', style: 'helper' }],
+      [{ v: 'Instansi Contoh 2', style: 'bodySm' }, { v: '21 November 2026', style: 'helper' }],
+      [{ v: 'Instansi Contoh 3', style: 'bodySm' }, { v: '20 November 2026', style: 'helper' }]
+    ],
+    foot: 'Menampilkan 1-3 dari 128 data'
+  });
+
+  dataPanel(content, {
+    name: 'Disposisi belum ditindaklanjuti',
+    width: 'fill',
+    cols: [
+      { l: 'Perihal', w: 168 },
+      { l: 'Tenggat', w: 112 }
+    ],
+    rows: [
+      [{ v: 'Undangan Rapat Koordinasi', style: 'bodySm' }, late('23 November 2026')],
+      [{ v: 'Permintaan Data Kepegawaian', style: 'bodySm' }, near('25 November 2026')]
+    ],
+    foot: 'Menampilkan 1-2 dari 9 data'
+  });
+
+  return content;
+}
+
+/* ==================== 51 · Mobile: Dashboard, Staf */
+/* Satu panel "Disposisi saya" (UI_UX 5.2), ditumpuk. Kolom dipersempit agar muat di
+   328px, tetapi tabelnya tetap bergulir bila isinya panjang. */
+export function mobileDashboardStaf({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '51 · Mobile, Dashboard Staf', crumb: 'Dashboard', active: 'dashboard',
+    user: { name: 'Pegawai Contoh 9', role: 'Staf' }, pengguna: false, mobile: true
+  });
+
+  txt(content, 'Dashboard', 'h1', T.text);
+  txt(content, 'Data per 24 November 2026', 'helper', T.mutedOnBg);
+
+  const stats = frame(content, {
+    w: 'fill', h: 'hug', layout: 'grid', gridColumns: 2, gridRows: 2,
+    columnTracks: ['1fr', '1fr'], gap: 12, crossGap: 12, name: 'Ringkasan'
+  });
+  setP([stats], { sizingV: 'hug' });
+  [['Disposisi diterima', '18'], ['Belum dikerjakan', '4'], ['Sedang diproses', '2'], ['Mendekati tenggat', '3']]
+    .forEach(([label, value]) => statCard(stats, label, value));
+
+  /* Panel memakai wadah bergulir seperti tabel daftar di mobile: kolom tidak
+     dipersempit sampai memotong isi. */
+  /* Kartu memakai tinggi 'hug', bukan 'fill': dengan 'fill' tabel melar mengisi sisa
+     layar dan menyisakan ruang kosong besar di bawah tiga baris. */
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Disposisi saya'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const head = frame(card, { w: 'fill', h: 48, layout: 'horizontal', pad: [0, 16, 0, 16], crossAlign: 'center', name: 'panel-head' });
+  setP([head], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(head, 'Disposisi saya', 'h3', T.text);
+
+  const scroller = frame(card, { w: 'fill', h: 'hug', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+  setP([scroller], { sizingV: 'hug' });
+  const table = frame(scroller, { w: 640, h: 'hug', layout: 'vertical', name: 'Tabel' });
+  setP([table], { sizingV: 'hug' });
+
+  const cols = [
+    { l: 'Perihal', w: 220 },
+    { l: 'Pemberi', w: 140 },
+    { l: 'Tenggat', w: 132 },
+    { l: 'Status', w: 100 }
+  ];
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  cols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'hug', layout: 'vertical', name: 'tbody' });
+  setP([body], { sizingV: 'hug' });
+  [
+    ['Undangan Rapat Koordinasi Program', 'Pegawai Contoh 8', late('23 November 2026'), tag('Menunggu', 'warn')],
+    ['Permintaan Data Kepegawaian', 'Pegawai Contoh 8', near('25 November 2026'), tag('Diproses', 'info')],
+    ['Penyampaian Laporan Triwulan III', 'Pegawai Contoh 8', near('26 November 2026'), tag('Menunggu', 'warn')]
+  ].forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    cells.forEach((raw, i) => tableCell(row, raw, cols[i]));
+  });
+
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, 'Menampilkan 1-3 dari 18 data', 'helper', T.muted, num());
+  frame(foot, { w: 'fill', h: 1 });
+  txt(foot, 'Berikutnya', 'label', T.primary);
+
+  return content;
+}
+
 /* ==================================================== 00 · Token sheet */
 export function tokens({ x = 1520, y = 0 } = {}) {
   const card = frame(null, {
