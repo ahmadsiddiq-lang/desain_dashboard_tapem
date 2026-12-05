@@ -561,24 +561,56 @@ const DEFAULT_USER = { name: 'Pegawai Contoh 1', role: 'Admin Utama' };
 export const MOBILE_W = 360;
 export const MOBILE_H = 800;
 
+/* Penanda batas layar ponsel: garis putus-putus pada y = MOBILE_H. Bukan elemen
+   antarmuka, hanya alat baca untuk desainer dan developer. */
+function viewportMarker(screen) {
+  C.push({
+    command: 'node.create',
+    as: ref(),
+    params: {
+      type: 'frame', parent: screen, name: 'batas-layar',
+      x: 0, y: MOBILE_H, width: MOBILE_W, height: 1,
+      props: { fill: '#9CA3AF', dashes: [4, 4] }
+    }
+  });
+  const label = txt(screen, 'batas layar 360 x 800', 'helper', T.muted);
+  setP([label], { x: 12, y: MOBILE_H - 18 });
+}
+
 function screenShell({
   x, y, name, crumb, active, user = DEFAULT_USER, pengguna = true,
   konfirmasiKeluar = false, keluarDitekan = false, mobile = false, drawerTerbuka = false
 }) {
   /* Di bawah 768px sidebar menjadi drawer (UI_UX 9), jadi layar ponsel tidak menampung
-     sidebar tetap: bilah atas memakai tombol menu, dan sidebar digambar terpisah. */
+     sidebar tetap: bilah atas memakai tombol menu, dan sidebar digambar terpisah.
+
+     Tinggi layar ponsel mengikuti isi (hug) dengan tinggi minimum MOBILE_H, bukan dipatok.
+     Dengan tinggi patok, isi yang lebih panjang terpotong dan elemen paling penting justru
+     hilang: tombol aksi di dasar form tidak pernah terlihat, sehingga developer tidak tahu
+     bentuknya. `clip` juga dimatikan di mobile karena tidak ada lagi yang perlu dipotong. */
   const screen = frame(null, {
-    x, y, w: mobile ? MOBILE_W : 1440, h: mobile ? MOBILE_H : 900,
-    fill: T.bg, layout: mobile ? 'vertical' : 'horizontal', clip: true, name
+    x, y, w: mobile ? MOBILE_W : 1440, h: mobile ? 'hug' : 900,
+    fill: T.bg, layout: mobile ? 'vertical' : 'horizontal',
+    clip: !mobile, name
   });
+  if (mobile) setP([screen], { sizingV: 'hug', minHeight: MOBILE_H });
   if (!mobile) sidebar(screen, active, { pengguna });
-  const main = frame(screen, { w: 'fill', h: 'fill', layout: 'vertical', name: 'Main' });
+  const main = frame(screen, { w: 'fill', h: mobile ? 'hug' : 'fill', layout: 'vertical', name: 'Main' });
+  if (mobile) setP([main], { sizingV: 'hug' });
   if (mobile) topbarMobile(main, crumb, user);
   else topbar(main, crumb, user, { ditekan: keluarDitekan });
   const content = frame(main, {
-    w: 'fill', h: 'fill', layout: 'vertical', gap: mobile ? 16 : 24,
+    w: 'fill', h: mobile ? 'hug' : 'fill', layout: 'vertical', gap: mobile ? 16 : 24,
     pad: mobile ? 16 : 24, name: 'Content'
   });
+  /* Tinggi minimum, bukan hug tanpa batas: kartu bertinggi 'fill' di dalam induk 'hug'
+     tidak mendapat ruang dan runtuh. Dengan minHeight, layar pendek tetap mengisi
+     area layar, dan layar panjang tetap tumbuh mengikuti isi. */
+  if (mobile) setP([content], { sizingV: 'hug', minHeight: MOBILE_H - 56 - 32 });
+
+  /* Penanda area layar 360x800. Isi tetap ditampilkan utuh; garis ini hanya memberi tahu
+     bagian mana yang terlihat tanpa menggulir. Boleh dihapus tanpa mengubah desain. */
+  if (mobile) viewportMarker(screen);
 
   /* Lapisan melayang dibuat setelah content, supaya berada di atas seluruh halaman.
      Urutan pembuatan menentukan urutan tumpang di FigCraft: kalau drawer dibuat lebih

@@ -673,6 +673,16 @@ Belum digambar. WORKFLOW D3 menandainya **[BELUM DIDESAIN]** karena daftar konfi
 - Teks isi tidak boleh turun di bawah 14px pada mobile.
 - Pastikan aplikasi dapat digunakan di desktop, laptop, tablet, dan ponsel (PRD 9.3).
 
+**Tinggi frame mobile mengikuti isi, minimal 800px.** Frame ponsel tidak dipatok 800px, karena
+isi yang lebih panjang akan terpotong dan elemen terpenting justru hilang, misalnya tombol aksi di
+dasar form. Tinggi minimum 800px menjaga layar pendek tetap seragam; layar panjang tumbuh sampai
+seluruh isinya terlihat.
+
+**Penanda batas layar.** Di dalam setiap frame mobile ada garis putus-putus pada y = 800 bernama
+`batas-layar`, dengan label "batas layar 360 x 800". Bagian di atas garis terlihat tanpa menggulir,
+bagian di bawahnya perlu digulir. Penanda ini alat baca untuk desainer dan developer, bukan elemen
+antarmuka, dan boleh dihapus tanpa mengubah desain.
+
 ---
 
 ## 10. Aturan UI Terkait Hak Akses (RBAC)

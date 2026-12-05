@@ -1069,6 +1069,32 @@ urutan baru yang dikarang.
 - `verify.mjs`: 62 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
 - Regresi: **59 layar lama identik piksel per piksel**.
 
+### Keputusan: tinggi frame mobile mengikuti isi (1 Desember 2026)
+
+Temuan pemilik produk: isi bagian bawah frame mobile terpotong. Contohnya frame 53 tidak menampilkan
+tombol **Ambil Nomor**, sehingga developer tidak tahu bentuk aksi yang seharusnya.
+
+| Hal | Sebelum | Sesudah |
+|---|---|---|
+| Tinggi frame mobile | tetap 800px, `clip: true` | `hug` dengan **minimum 800px**, tanpa `clip` |
+| Isi yang lebih panjang | terpotong | tampil seluruhnya |
+| Tahu area yang terlihat | tersirat dari tinggi | garis putus-putus `batas-layar` pada y 800 |
+
+Alasan memilih "tampilkan semua" dan bukan "biarkan terpotong": frame terpotong bukan konsistensi,
+melainkan desain yang tidak lengkap. Elemen yang tidak terlihat tidak dapat diimplementasikan.
+
+Tinggi setelah perubahan: 8 layar tetap 800px (daftar, login, drawer, filter, panel), 10 layar
+tumbuh antara 867 dan 1075px.
+
+### Cacat yang ditemukan saat menerapkan perubahan ini
+
+| Cacat | Penyebab dan perbaikan |
+|---|---|
+| Tabel daftar **hilang seluruhnya** di frame 43, 52, dan 57 | Kartu bertinggi `fill` di dalam induk `hug` tidak mendapat ruang sehingga runtuh. `Content` diberi `minHeight` (800 dikurangi bilah atas dan padding) supaya anak `fill` tetap punya ruang, sementara layar panjang tetap tumbuh |
+
+Cacat ini tertangkap karena setiap frame mobile diperiksa ulang setelah perubahan, bukan hanya
+frame 53 yang dilaporkan. Tanpa pemeriksaan itu, tiga layar daftar akan dikirim dalam keadaan kosong.
+
 ### Sisa pekerjaan mobile
 
 Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
