@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile, bertahap) selesai untuk tiga kelompok: pola utama, dashboard
-Admin Utama dan login, serta dashboard Atasan dan Staf. Sepuluh layar mobile tersedia.**
+Status: **Tahap 13 (versi mobile) selesai untuk empat kelompok, termasuk satu modul lengkap
+(Surat Keluar). Lima belas layar mobile tersedia.**
 
 ---
 
@@ -903,6 +903,11 @@ tersulit untuk layar sempit.
 | `49 · Mobile, Login Galat` | Keadaan galat login |
 | `50 · Mobile, Dashboard Atasan` | Kartu 2 per baris, dua panel ditumpuk |
 | `51 · Mobile, Dashboard Staf` | Kartu 2 per baris, panel Disposisi saya bergulir |
+| `52 · Mobile, Surat Keluar Daftar` | Tabel 1128px dalam wadah bergulir, 4 baris 3 status |
+| `53 · Mobile, Surat Keluar Buat Nomor` | Tanggal dan periode ditumpuk |
+| `54 · Mobile, Surat Keluar Nomor Dialokasikan` | Nomor dan Salin ditumpuk, langkah berikutnya |
+| `55 · Mobile, Surat Keluar Lengkapi` | Form satu kolom, unggah PDF final |
+| `56 · Mobile, Surat Keluar Detail` | Informasi, keterangan, pembatalan di dasar |
 
 ### Yang berubah dibanding versi desktop
 
@@ -1009,12 +1014,41 @@ Setelah perbaikan, ujung panel Staf berada di 648 dari 800px, tidak ada ruang ko
 - Regresi: **52 layar lama identik piksel per piksel**.
 - Dashboard Atasan berakhir di y 778, Staf di y 648; keduanya di dalam 800px.
 
+
+### Kelompok kelima: modul Surat Keluar lengkap
+
+Satu modul penuh versi mobile: daftar, buat nomor, nomor dialokasikan, lengkapi pencatatan, detail.
+
+| Hal | Keputusan |
+|---|---|
+| Daftar | kolom sama dengan frame 13; tabel tetap 1128px dalam wadah bergulir 328px |
+| Buat Nomor | tanggal dan periode ditumpuk, bukan sejajar; panel "Cara Kerja Penomoran" tetap ada |
+| Nomor Dialokasikan | nomor dan tombol Salin ditumpuk, karena nomor 24px butuh sekitar 170px dan tombol 120px tidak muat sebaris |
+| Lengkapi | semua field satu kolom; nomor dan tanggal tetap hanya baca |
+| Detail | pembatalan ditaruh paling bawah, jauh dari aksi utama |
+| Tombol utama | selebar penuh di semua layar |
+
+### Catatan proses: berkas build sempat rusak
+
+Saat menambah blok ini, penyuntingan berulang membuat `design/build.mjs` memuat blok layar mobile
+dua kali (fungsi ganda, gagal kompilasi). Berkas dipulihkan dari commit terakhir dengan
+`git checkout -- design/build.mjs`, lalu blok baru dimasukkan **sekali jalan** dari berkas
+terpisah. Tidak ada pekerjaan yang hilang: 54 frame sebelumnya utuh, dan penambahan hanya
+lima layar baru.
+
+Pelajaran: untuk blok besar, tulis ke berkas sementara lalu tempel sekali, bukan beberapa
+tambalan berurutan pada berkas yang sama.
+
+### Verifikasi
+
+- `verify.mjs`: 59 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: **54 layar lama identik piksel per piksel**.
+
 ### Sisa pekerjaan mobile
 
 Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
-dan filter. Yang belum punya versi mobile: modul pegawai, pengguna, disposisi, nota dinas, surat keluar,
-keadaan kosong dan galat, serta panel filter modul selain surat masuk. Ketiga dashboard dan
-autentikasi sudah lengkap.
+dan filter. Surat Keluar kini lengkap. Yang belum punya versi mobile: modul pegawai, pengguna, disposisi,
+nota dinas, keadaan kosong dan galat, serta panel filter modul selain surat masuk.
 
 Delapan layar yang ada mewakili semua pola: navigasi, daftar bergulir, form, detail, filter,
 ringkasan, dan autentikasi. Sisanya mengikuti pola yang sama, jadi dapat dikerjakan per modul

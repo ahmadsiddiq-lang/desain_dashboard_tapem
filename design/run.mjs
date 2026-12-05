@@ -14,7 +14,9 @@ import {
   notaDinasDaftar, notaDinasTambah, notaDinasDetail, notaDinasBatalkan, filterNotaDinas,
   konfirmasiKeluar, dashboardAdminRole, mobileSuratMasukDaftar,
   mobileDrawer, mobileSuratMasukTambah, mobileSuratMasukDetail, mobileFilter,
-  mobileDashboard, mobileLogin, mobileDashboardAtasan, mobileDashboardStaf
+  mobileDashboard, mobileLogin, mobileDashboardAtasan, mobileDashboardStaf,
+  mobileSuratKeluarDaftar, mobileSuratKeluarBuatNomor, mobileSuratKeluarNomor,
+  mobileSuratKeluarLengkapi, mobileSuratKeluarDetail
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -190,6 +192,20 @@ const yMobileDashStaf = nextRow();
 
 mobileDashboardAtasan({ x: COL_LEFT, y: yMobileDashAtasan });
 mobileDashboardStaf({ x: COL_LEFT, y: yMobileDashStaf });
+
+/* Modul Surat Keluar versi mobile: daftar, buat nomor, nomor dialokasikan,
+   lengkapi pencatatan, dan detail. */
+const yMobKeluarDaftar = nextRow();
+const yMobKeluarBuat = nextRow();
+const yMobKeluarNomor = nextRow();
+const yMobKeluarLengkapi = nextRow();
+const yMobKeluarDetail = nextRow();
+
+mobileSuratKeluarDaftar({ x: COL_LEFT, y: yMobKeluarDaftar });
+mobileSuratKeluarBuatNomor({ x: COL_LEFT, y: yMobKeluarBuat });
+mobileSuratKeluarNomor({ x: COL_LEFT, y: yMobKeluarNomor });
+mobileSuratKeluarLengkapi({ x: COL_LEFT, y: yMobKeluarLengkapi });
+mobileSuratKeluarDetail({ x: COL_LEFT, y: yMobKeluarDetail });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

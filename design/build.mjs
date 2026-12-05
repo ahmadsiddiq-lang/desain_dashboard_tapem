@@ -3840,6 +3840,325 @@ export function mobileDashboardStaf({ x = 0, y = 0 } = {}) {
   return content;
 }
 
+/* ======================= 52 · Mobile: Surat Keluar, Daftar */
+/* Alur Surat Keluar punya status Dialokasikan, jadi daftar mobile memuat kolom Status
+   dan Dokumen seperti versi desktop. Tabel tetap 1128px di dalam wadah bergulir. */
+export function mobileSuratKeluarDaftar({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '52 · Mobile, Surat Keluar Daftar',
+    crumb: crumbText(['E-Surat', 'Surat Keluar']), active: 'keluar', mobile: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Surat Keluar', 'h1', T.text);
+  button(head, 'Buat Nomor Surat', { iconName: 'plus', width: 'fill' });
+
+  const card = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Tabel Surat Keluar'
+  });
+
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari surat', 'body', T.muted);
+  const filterBtn = frame(bar, {
+    w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+  });
+  icon(filterBtn, 'filter', 16, T.text);
+
+  const scroller = frame(card, { w: 'fill', h: 'fill', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+  const table = frame(scroller, { w: 1128, h: 'fill', layout: 'vertical', name: 'Tabel' });
+
+  /* Kolom sama dengan frame 13 versi desktop, supaya kedua lebar membaca data yang sama. */
+  const cols = [
+    { l: 'Nomor Surat', w: 132 },
+    { l: 'Tgl. Surat', w: 128 },
+    { l: 'Perihal', w: 212 },
+    { l: 'Tujuan', w: 146 },
+    { l: 'Jenis', w: 108 },
+    { l: 'Dicatat Oleh', w: 128 },
+    { l: 'Status', w: 108 },
+    { l: 'Dokumen', w: 86 },
+    { l: 'Aksi', w: 80, align: 'right' }
+  ];
+
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  cols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'fill', layout: 'vertical', name: 'tbody' });
+
+  /* Empat baris mewakili tiga status: Dialokasikan, Tercatat, Dibatalkan. Kolom Aksi
+     ditambahkan terpisah karena rata kanan dan lebarnya kolom terakhir. */
+  const mrows = [
+    ['100/5/11/2026', '24 November 2026', 'Permohonan Data Kepegawaian', 'Instansi Contoh 1', 'Permohonan', 'Pegawai Contoh 1', tag('Dialokasikan', 'warn'), { v: 'Belum ada', style: 'helper', color: T.muted }],
+    ['100/4/11/2026', '24 November 2026', 'Undangan Rapat Koordinasi', 'Instansi Contoh 2', 'Undangan', 'Pegawai Contoh 1', tag('Tercatat', 'ok'), { v: 'PDF', style: 'label', color: T.primary }],
+    ['100/3/11/2026', '22 November 2026', 'Penyampaian Laporan Triwulan III', 'Instansi Contoh 3', 'Laporan', 'Pegawai Contoh 2', tag('Tercatat', 'ok'), { v: 'PDF', style: 'label', color: T.primary }],
+    ['100/1/11/2026', '18 November 2026', 'Pemberitahuan Perubahan Jadwal', 'Instansi Contoh 1', 'Pemberitahuan', 'Pegawai Contoh 1', tag('Dibatalkan', 'neutral'), { v: 'Belum ada', style: 'helper', color: T.muted }]
+  ];
+
+  mrows.forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    cells
+      .map((v, i) => (typeof v !== 'string' ? v : i === 1 ? { v, style: 'helper' } : { v, style: 'bodySm' }))
+      .forEach((raw, i) => tableCell(row, raw, cols[i]));
+    tableCell(row, act(), cols[8]);
+  });
+
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, '1-10 dari 96', 'helper', T.muted, num());
+  frame(foot, { w: 'fill', h: 1 });
+  ['Sebelumnya', 'Berikutnya'].forEach((label, i) => {
+    const b = frame(foot, {
+      w: 1, h: 40, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: `page/${label}`
+    });
+    setP([b], { sizingH: 'hug' });
+    txt(b, label, 'label', i === 0 ? T.muted : T.text);
+  });
+
+  return content;
+}
+
+/* ==================== 53 · Mobile: Surat Keluar, Buat Nomor */
+/* Tanggal dan periode ditumpuk, bukan sejajar seperti desktop: pada 328px dua field
+   dengan teks bantu tidak akan terbaca. */
+export function mobileSuratKeluarBuatNomor({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '53 · Mobile, Surat Keluar Buat Nomor',
+    crumb: crumbText(['E-Surat', 'Surat Keluar', 'Buat Nomor']), active: 'keluar', mobile: true
+  });
+
+  txt(content, 'Buat Nomor Surat', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Buat Nomor'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Awal', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  field(card, {
+    label: 'Tanggal Surat', value: '24 November 2026', required: true, wide: true,
+    hint: 'Tanggal yang akan tercantum pada surat.'
+  });
+  field(card, {
+    label: 'Periode Nomor', value: 'November 2026', readOnly: true, wide: true,
+    hint: 'Diambil dari tanggal surat, bukan tanggal hari ini.'
+  });
+  field(card, { label: 'Perihal Surat', value: 'Undangan Rapat Koordinasi', required: true, wide: true });
+
+  alertBox(card, {
+    tone: 'info',
+    message: 'Nomor diberikan sebelum dokumen surat dibuat. Penandatanganan tetap dilakukan di luar aplikasi.'
+  });
+
+  const info = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Cara Kerja Penomoran'
+  });
+  setP([info], { sizingV: 'hug' });
+  txt(info, 'Cara Kerja Penomoran', 'h3', T.text);
+  hline(info);
+  infoCard(info, 'Periode', [
+    ['Kode TAPEM', '100'],
+    ['Bulan dan tahun', 'Dari tanggal surat'],
+    ['Nomor urut', 'Mulai dari 1, direset tiap bulan'],
+    ['Format', '100/1/11/2026']
+  ], { labelW: 108, gap: 8 });
+
+  button(content, 'Ambil Nomor', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ================== 54 · Mobile: Surat Keluar, Nomor Dialokasikan */
+export function mobileSuratKeluarNomor({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '54 · Mobile, Surat Keluar Nomor Dialokasikan',
+    crumb: crumbText(['E-Surat', 'Surat Keluar', 'Buat Nomor']), active: 'keluar', mobile: true
+  });
+
+  txt(content, 'Nomor Surat Dialokasikan', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Nomor Surat'
+  });
+  setP([card], { sizingV: 'hug' });
+  txt(card, 'Nomor Surat', 'h3', T.text);
+  hline(card);
+
+  /* Nomor dan tombol Salin ditumpuk: nomor 24px butuh sekitar 170px, tombol Salin
+     sekitar 120px, tidak muat sebaris dalam 328px dikurangi padding. */
+  const box = frame(card, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 8, pad: 16,
+    fill: T.surfaceAlt, stroke: T.border, radius: 4, name: 'kotak-nomor'
+  });
+  setP([box], { sizingV: 'hug' });
+  txt(box, '100/5/11/2026', 'numLg', T.text, num());
+  button(box, 'Salin Nomor', { variant: 'secondary', width: 'fill' });
+
+  alertBox(card, {
+    tone: 'warn',
+    message: 'Nomor sudah dialokasikan dan tidak dapat digunakan kembali, termasuk bila surat batal dibuat.'
+  });
+
+  infoCard(card, 'Data Terkunci', [
+    ['Tanggal Surat', '24 November 2026'],
+    ['Periode', 'November 2026'],
+    ['Perihal', 'Undangan Rapat Koordinasi'],
+    ['Status', 'Dialokasikan', 'warn']
+  ], { labelW: 108, gap: 8 });
+
+  paragraph(card,
+    'Bila tanggal surat ternyata salah, batalkan nomor ini lalu ambil nomor baru dengan tanggal yang benar.',
+    'helper', T.muted, 'fill');
+
+  /* Langkah berikutnya tetap tampil: di ponsel pengguna sering meninggalkan aplikasi
+     untuk membuat dokumen, jadi pengingat ini lebih penting daripada di desktop. */
+  const steps = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 8, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Langkah Berikutnya'
+  });
+  setP([steps], { sizingV: 'hug' });
+  txt(steps, 'Langkah Berikutnya', 'h3', T.text);
+  [
+    'Buat dan tandatangani surat di luar aplikasi.',
+    'Buka Detail Surat Keluar, lengkapi data, unggah PDF final.',
+    'Status berubah menjadi Tercatat setelah tersimpan.'
+  ].forEach((line, i) => {
+    const row = frame(steps, { w: 'fill', h: 'hug', layout: 'horizontal', gap: 8, crossAlign: 'min' });
+    setP([row], { sizingV: 'hug' });
+    txt(row, `${i + 1}.`, 'bodySm', T.muted, num());
+    paragraph(row, line, 'bodySm', T.text, 'fill');
+  });
+
+  button(content, 'Lengkapi Pencatatan', { width: 'fill' });
+  button(content, 'Lihat Daftar', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ==================== 55 · Mobile: Surat Keluar, Lengkapi */
+export function mobileSuratKeluarLengkapi({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '55 · Mobile, Surat Keluar Lengkapi',
+    crumb: crumbText(['E-Surat', 'Surat Keluar', 'Lengkapi']), active: 'keluar', mobile: true
+  });
+
+  txt(content, 'Lengkapi Pencatatan', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Data Surat'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Surat', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  field(card, {
+    label: 'Nomor Surat', value: '100/4/11/2026', readOnly: true, wide: true,
+    hint: 'Sudah dialokasikan. Nomor tidak dapat diubah.'
+  });
+  field(card, {
+    label: 'Tanggal Surat', value: '24 November 2026', readOnly: true, wide: true,
+    hint: 'Bila tanggal salah, batalkan nomor lalu ambil nomor baru.'
+  });
+  field(card, { label: 'Perihal', value: 'Undangan Rapat Koordinasi', required: true, wide: true });
+  field(card, { label: 'Tujuan', placeholder: 'Instansi atau pihak penerima', required: true, wide: true });
+  selectField(card, { label: 'Jenis Surat', value: 'Undangan', required: true });
+  field(card, { label: 'Dicatat Oleh', value: 'Pegawai Contoh 1', readOnly: true, wide: true });
+
+  const docCard = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Dokumen'
+  });
+  setP([docCard], { sizingV: 'hug' });
+  txt(docCard, 'Dokumen Final', 'h3', T.text);
+  fileUpload(docCard, {
+    label: 'File Surat', required: true,
+    fileName: 'surat-undangan-rapat.pdf', fileMeta: 'PDF · 312 KB'
+  });
+  paragraph(docCard, 'Unggah PDF yang sudah ditandatangani.', 'helper', T.muted, 'fill');
+
+  button(content, 'Simpan Pencatatan', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ======================== 56 · Mobile: Surat Keluar, Detail */
+export function mobileSuratKeluarDetail({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '56 · Mobile, Surat Keluar Detail',
+    crumb: crumbText(['E-Surat', 'Surat Keluar', 'Detail']), active: 'keluar', mobile: true
+  });
+
+  txt(content, '100/5/11/2026', 'h1', T.text);
+
+  /* Status Dialokasikan: aksi utama adalah melengkapi pencatatan (UI_UX 4.1). */
+  button(content, 'Lengkapi Pencatatan', { iconName: 'check', width: 'fill' });
+
+  infoCard(content, 'Informasi Surat Keluar', [
+    ['Nomor Surat', '100/5/11/2026'],
+    ['Tanggal Surat', '24 November 2026'],
+    ['Perihal', 'Permohonan Data Kepegawaian'],
+    ['Tujuan', 'Instansi Contoh 1'],
+    ['Jenis Surat', 'Permohonan'],
+    ['Status', 'Dialokasikan', 'warn'],
+    ['Dicatat Oleh', 'Pegawai Contoh 1']
+  ], { labelW: 108, gap: 8 });
+
+  const ket = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 4 });
+  setP([ket], { sizingV: 'hug' });
+  txt(ket, 'Keterangan', 'label', T.muted);
+  paragraph(ket, 'Nomor dialokasikan untuk permohonan data. Dokumen final belum diunggah.',
+    'body', T.text, 'fill');
+
+  /* Pembatalan ditaruh paling bawah: aksi merusak tidak boleh berdekatan dengan aksi
+     utama yang sering ditekan. */
+  const cancel = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Pembatalan Nomor'
+  });
+  setP([cancel], { sizingV: 'hug' });
+  txt(cancel, 'Pembatalan Nomor', 'h3', T.text);
+  hline(cancel);
+  paragraph(cancel,
+    'Nomor yang dibatalkan tetap tercatat dan tidak dapat dialokasikan ulang. Alasan wajib diisi.',
+    'bodySm', T.text, 'fill');
+  button(cancel, 'Batalkan Nomor', { variant: 'danger', iconName: 'x', width: 'fill' });
+
+  return content;
+}
+
+
 /* ==================================================== 00 · Token sheet */
 export function tokens({ x = 1520, y = 0 } = {}) {
   const card = frame(null, {
