@@ -403,18 +403,47 @@ function sidebarWave(nav) {
   return area;
 }
 
-function sidebar(screen, active, { pengguna = true } = {}) {
+/* Sidebar. Di ponsel ia menjadi drawer (UI_UX 9), jadi dua hal bisa berbeda:
+   tombol tutup di kepala drawer, dan blok pengguna + Keluar di dasarnya. Di desktop
+   keduanya tidak dipakai karena nama pengguna sudah ada di bilah atas. */
+function sidebar(screen, active, { pengguna = true, drawer = false, user = DEFAULT_USER } = {}) {
   const sb = frame(screen, {
     w: 240, h: 'fill', fill: T.primary, layout: 'vertical', pad: [20, 12, 20, 12],
     name: 'Sidebar'
   });
 
-  const brand = frame(sb, { w: 'fill', h: 40, layout: 'horizontal', gap: 12, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'Brand' });
-  logo(brand, 32);
-  const brandText = frame(brand, { w: 'fill', h: 1, layout: 'vertical', gap: 0, name: 'Brand Text' });
+  /* Kepala sidebar. Sidebar sendiri sudah berpadding 12px kiri-kanan, jadi baris di sini
+     tidak menambah padding lagi. Di drawer, tombol tutup mendapat barisnya sendiri:
+     logo 32 + jarak 12 + tombol 40 meninggalkan 108px untuk teks merek, sedangkan
+     "Dashboard TAPEM" pada 18px butuh 141px. */
+  /* Padding 12px dipertahankan seperti versi sebelumnya: tanpa itu teks merek bergeser
+     24px di seluruh layar desktop. Di drawer ruangnya tetap cukup karena tombol tutup
+     sudah mendapat barisnya sendiri. */
+  const brand = frame(sb, { w: 'fill', h: 'hug', layout: 'vertical', gap: 4, pad: [0, 12, 0, 12], name: 'Brand' });
+  setP([brand], { sizingV: 'hug' });
+
+  const brandRow = frame(brand, { w: 'fill', h: 40, layout: 'horizontal', gap: 12, crossAlign: 'center', name: 'Brand Row' });
+  logo(brandRow, 32);
+  const brandText = frame(brandRow, { w: 'fill', h: 'hug', layout: 'vertical', gap: 0, name: 'Brand Text' });
   setP([brandText], { sizingV: 'hug' });
   txt(brandText, 'Dashboard TAPEM', { fontSize: 18, fontStyle: 'Semibold', lineHeight: 24 }, T.inverse);
-  txt(brandText, 'Pemerintah Kabupaten PALI', 'helper', T.navGroup);
+  /* Di drawer ruang teks 148px, sedangkan baris ini butuh 158px pada 12px. Ukurannya
+     diturunkan sedikit hanya di drawer, dan dibiarkan membungkus dua baris. */
+  /* Di drawer ruang teks tinggal 148px, sedangkan baris ini butuh 158px pada 12px.
+     Lebarnya dipaksa mengikuti ruang (sizingH fill) supaya membungkus dua baris,
+     bukan terpotong. Desktop tidak terpengaruh. */
+  txt(brandText, 'Pemerintah Kabupaten PALI', 'helper', T.navGroup,
+    drawer ? { sizingH: 'fill', maxLines: 2, textAutoResize: 'height' } : {});
+
+  if (drawer) {
+    const closeRow = frame(brand, { w: 'fill', h: 40, layout: 'horizontal', mainAlign: 'max', crossAlign: 'center', name: 'Close Row' });
+    const close = frame(closeRow, {
+      w: 40, h: 40, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+      radius: 4, name: 'button/Tutup'
+    });
+    icon(close, 'x', 20, T.navMuted);
+    txt(closeRow, 'Tutup menu', 'helper', T.navGroup);
+  }
 
   const nav = frame(sb, { w: 'fill', h: 1, layout: 'vertical', gap: 2, name: 'Menu' });
   setP([nav], { sizingV: 'fill', paddingTop: 24 });
@@ -455,6 +484,24 @@ function sidebar(screen, active, { pengguna = true } = {}) {
   /* Spacer mengisi sisa tinggi agar gelombang duduk di dasar sidebar, bukan
      menempel di bawah item menu terakhir. */
   frame(nav, { w: 'fill', h: 'fill', name: 'spacer-bawah' });
+
+  /* Di drawer, dasar sidebar dipakai untuk pengguna dan tombol Keluar, karena di
+     360px bilah atas tidak muat untuk keduanya. Ornamen gelombang tidak dipakai di
+     sini supaya tidak bersaing dengan tombol penting. */
+  if (drawer) {
+    const foot = frame(sb, {
+      w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: [16, 12, 0, 12], name: 'Drawer Foot'
+    });
+    setP([foot], { sizingV: 'hug' });
+    setP([foot], { stroke: T.inverse, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    const u = frame(foot, { w: 'fill', h: 'hug', layout: 'vertical', gap: 0 });
+    setP([u], { sizingV: 'hug' });
+    txt(u, user.name, 'strong', T.inverse);
+    txt(u, user.role, 'helper', T.navGroup);
+    button(foot, 'Keluar', { variant: 'secondary', iconName: 'log-out', width: 'fill' });
+    return sb;
+  }
+
   sidebarWave(nav);
 
   return sb;
@@ -516,7 +563,7 @@ export const MOBILE_H = 800;
 
 function screenShell({
   x, y, name, crumb, active, user = DEFAULT_USER, pengguna = true,
-  konfirmasiKeluar = false, keluarDitekan = false, mobile = false
+  konfirmasiKeluar = false, keluarDitekan = false, mobile = false, drawerTerbuka = false
 }) {
   /* Di bawah 768px sidebar menjadi drawer (UI_UX 9), jadi layar ponsel tidak menampung
      sidebar tetap: bilah atas memakai tombol menu, dan sidebar digambar terpisah. */
@@ -533,8 +580,12 @@ function screenShell({
     pad: mobile ? 16 : 24, name: 'Content'
   });
 
-  /* Konfirmasi keluar (FR-001: login dan logout). Modal dibuat setelah content supaya
-     berada di atas seluruh halaman, termasuk tabel dan panel filter. */
+  /* Lapisan melayang dibuat setelah content, supaya berada di atas seluruh halaman.
+     Urutan pembuatan menentukan urutan tumpang di FigCraft: kalau drawer dibuat lebih
+     dulu, kartu tabel akan menimpanya. */
+  if (mobile && drawerTerbuka) {
+    drawerMobile(screen, active, user, pengguna);
+  }
   if (konfirmasiKeluar) {
     modalKeluar({ screen, user });
   }
@@ -596,6 +647,23 @@ function topbarMobile(main, crumbText) {
 
   txt(tb, crumbText.split(' / ').pop(), 'strong', T.text);
   return tb;
+}
+
+/* Drawer ponsel (UI_UX 9): sidebar 240px di atas lapisan gelap, halaman tetap terlihat
+   di belakang. Lebar sisa 120px sengaja dibiarkan gelap agar pengguna tahu drawer
+   dapat ditutup dengan menyentuh area itu. */
+function drawerMobile(screen, active, user, pengguna) {
+  const overlay = frame(screen, {
+    w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay'
+  });
+  /* Drawer mendapat tinggi tetap, bukan 'fill': tinggi 'fill' pada elemen absolut tidak
+     mengikuti induknya dan membuat isinya bertumpuk. */
+  const holder = frame(overlay, {
+    w: 240, h: MOBILE_H, x: 0, y: 0, absolute: true, layout: 'vertical', name: 'Drawer'
+  });
+  const sb = sidebar(holder, active, { pengguna, drawer: true, user });
+  setP([sb], { width: 240, height: MOBILE_H, sizingH: 'fixed', sizingV: 'fixed' });
+  return holder;
 }
 
 function pageHead(parent, title, asOf, { action } = {}) {
@@ -946,7 +1014,11 @@ function infoCard(parent, title, pairs, { labelW = 180, valueW, gap = 12, action
       setP([cell], { sizingH: 'hug' });
       badge(cell, v, spec);
     } else {
-      txt(row, v, 'body', spec?.color || T.text, valueW ? { width: valueW } : {});
+      /* Tanpa valueW, nilai memakai lebar 'fill' dan membungkus. Sebelumnya nilai tanpa
+         lebar menjadi satu baris selebar isinya, sehingga terpotong di kartu sempit
+         seperti layar ponsel. */
+      txt(row, v, 'body', spec?.color || T.text,
+        valueW ? { width: valueW } : { sizingH: 'fill', textAutoResize: 'height' });
     }
   });
   return card;
@@ -3317,6 +3389,204 @@ export function mobileSuratMasukDaftar({ x = 0, y = 0 } = {}) {
     setP([b], { sizingH: 'hug' });
     txt(b, label, 'label', i === 0 ? T.muted : T.text);
   });
+
+  return content;
+}
+
+/* ============================ 44 · Mobile: drawer terbuka */
+/* Keadaan drawer, digambar sebagai frame sendiri karena di FigCraft keluaran ini statis:
+   drawer tertutup tidak dapat diperiksa. Isinya sama dengan sidebar desktop, ditambah
+   pengguna dan tombol Keluar di dasar, serta tombol tutup 40px. */
+export function mobileDrawer({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '44 · Mobile, Drawer',
+    crumb: crumbText(['E-Surat', 'Surat Masuk']), active: 'masuk', mobile: true, drawerTerbuka: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Surat Masuk', 'h1', T.text);
+  button(head, 'Tambah Surat Masuk', { iconName: 'plus', width: 'fill' });
+
+  /* Kartu tabel diringkas: yang dibahas di frame ini drawer-nya, bukan isi tabel. */
+  const card = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Daftar Surat Masuk'
+  });
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari surat', 'body', T.muted);
+  frame(card, { w: 'fill', h: 'fill' });
+
+  return content;
+}
+
+/* ========================= 45 · Mobile: Surat Masuk, Tambah */
+/* Form satu kolom (UI_UX 9): kartu data di atas, unggah dokumen di bawah, tombol utama
+   selebar penuh di dasar. Field tetap 36px tinggi agar label dan isi terbaca. */
+export function mobileSuratMasukTambah({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '45 · Mobile, Surat Masuk Tambah',
+    crumb: crumbText(['E-Surat', 'Surat Masuk', 'Tambah']), active: 'masuk', mobile: true
+  });
+
+  txt(content, 'Tambah Surat Masuk', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Data Surat'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Surat', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  /* Satu kolom: setiap field memakai lebar penuh, tidak ada pasangan sejajar. */
+  field(card, { label: 'Nomor Agenda', value: '0149', required: true, wide: true });
+  field(card, { label: 'Nomor Surat', placeholder: '100/9/11/2026', required: true, wide: true });
+  field(card, { label: 'Tanggal Surat', value: '24 November 2026', required: true, wide: true });
+  field(card, { label: 'Tanggal Diterima', value: '24 November 2026', required: true, wide: true });
+  field(card, { label: 'Asal Surat', placeholder: 'Nama instansi pengirim', required: true, wide: true });
+  field(card, { label: 'Perihal', placeholder: 'Ringkasan isi surat', required: true, wide: true });
+
+  const docCard = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Dokumen'
+  });
+  setP([docCard], { sizingV: 'hug' });
+  txt(docCard, 'Dokumen Surat', 'h3', T.text);
+  fileUpload(docCard, { label: 'File Surat', required: true });
+  paragraph(docCard, 'Hanya berkas PDF, maksimal 10 MB.', 'helper', T.muted, 'fill');
+
+  /* Tombol utama selebar penuh di dasar form (UI_UX 9). Urutan tetap Batal lalu Simpan. */
+  button(content, 'Simpan', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ========================= 46 · Mobile: Surat Masuk, Detail */
+/* Satu kolom (UI_UX 5.3): informasi dulu, dokumen kemudian. Pratinjau PDF di 360px
+   tidak ditanam penuh; UI_UX 7 meminta tombol "Buka Dokumen" bila pratinjau tertanam
+   terasa tidak nyaman, dan di sini tombol itu yang dipakai. */
+export function mobileSuratMasukDetail({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '46 · Mobile, Surat Masuk Detail',
+    crumb: crumbText(['E-Surat', 'Surat Masuk', 'Detail']), active: 'masuk', mobile: true
+  });
+
+  /* Judul panjang akan membungkus; perihal dipakai sebagai judul halaman. */
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  paragraph(head, 'Undangan Rapat Koordinasi Program', 'h1', T.text, 'fill');
+  button(head, 'Berikan Disposisi', { iconName: 'forward', width: 'fill' });
+
+  infoCard(content, 'Informasi Surat', [
+    ['Nomor Agenda', '0148'],
+    ['Nomor Surat', '100/9/11/2026'],
+    ['Tanggal Surat', '20 November 2026'],
+    ['Tanggal Diterima', '22 November 2026'],
+    ['Asal Surat', 'Instansi Contoh 1'],
+    ['Perihal', 'Undangan Rapat Koordinasi Program'],
+    ['Dicatat oleh', 'Pegawai Contoh 2']
+  ], { labelW: 108, gap: 8 });
+
+  infoCard(content, 'Disposisi Surat Ini', [
+    ['Pegawai Contoh 3', 'Menunggu', 'warn'],
+    ['Pegawai Contoh 4', 'Diproses', 'info']
+  ], { labelW: 108, gap: 8 });
+
+  /* Kartu dokumen dengan tombol Buka, bukan pratinjau tertanam. */
+  const doc = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Dokumen Surat'
+  });
+  setP([doc], { sizingV: 'hug' });
+  txt(doc, 'Dokumen Surat', 'h3', T.text);
+  hline(doc);
+
+  const fileRow = frame(doc, { w: 'fill', h: 44, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, stroke: T.border, radius: 4, name: 'file-row' });
+  icon(fileRow, 'file-text', 18, T.muted);
+  const meta = frame(fileRow, { w: 'fill', h: 'hug', layout: 'vertical', gap: 0 });
+  setP([meta], { sizingV: 'hug' });
+  txt(meta, 'surat-undangan-rapat.pdf', 'bodySm', T.text);
+  txt(meta, 'PDF · 248 KB', 'helper', T.muted);
+
+  button(doc, 'Buka Dokumen', { variant: 'secondary', iconName: 'maximize-2', width: 'fill' });
+  paragraph(doc, 'Dokumen dibuka pada tab baru melalui tautan terotorisasi.', 'helper', T.muted, 'fill');
+
+  return content;
+}
+
+/* ========================= 47 · Mobile: panel filter */
+/* Di 360px popover 360px tidak bisa "menempel di kanan" tombol Filter; seluruh lebar
+   layar sudah dipakai. Bentuknya menjadi lembar dari bawah (bottom sheet) setinggi
+   isinya, dengan overlay 40% di belakang. Aksi tetap [Atur Ulang] [Terapkan]. */
+export function mobileFilter({ x = 0, y = 0 } = {}) {
+  const { screen, content } = screenShell({
+    x, y, name: '47 · Mobile, Panel Filter',
+    crumb: crumbText(['E-Surat', 'Surat Masuk']), active: 'masuk', mobile: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Surat Masuk', 'h1', T.text);
+  button(head, 'Tambah Surat Masuk', { iconName: 'plus', width: 'fill' });
+
+  const card = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Daftar Surat Masuk'
+  });
+  frame(card, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  frame(card, { w: 'fill', h: 'fill' });
+
+  const overlay = frame(screen, {
+    w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay'
+  });
+
+  /* Lembar 360 x 400 menempel di dasar layar, sudut atas 4px saja. */
+  const sheet = frame(overlay, {
+    w: MOBILE_W, h: 'hug', x: 0, y: 400, absolute: true,
+    layout: 'vertical', gap: 0, fill: T.surface, radius: 4,
+    shadow: SHADOW_MODAL, name: 'Panel Filter'
+  });
+  setP([sheet], { sizingV: 'hug' });
+
+  const sheetHead = frame(sheet, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 16, 0, 16], crossAlign: 'center', name: 'panel-head' });
+  setP([sheetHead], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(sheetHead, 'Filter', 'h2', T.text);
+  frame(sheetHead, { w: 'fill', h: 1 });
+  const close = frame(sheetHead, {
+    w: 40, h: 40, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center', radius: 4, name: 'button/Tutup'
+  });
+  icon(close, 'x', 20, T.muted);
+
+  const body = frame(sheet, { w: 'fill', h: 'hug', layout: 'vertical', gap: 16, pad: 16, name: 'isi-filter' });
+  setP([body], { sizingV: 'hug' });
+
+  /* Rentang tanggal ditumpuk, bukan sejajar: di 328px dua field tanggal berdesakan. */
+  txt(body, 'Rentang Tanggal', 'label', T.text);
+  [['Dari', '01 November 2026'], ['Sampai', '30 November 2026']].forEach(([label, value]) => {
+    const wrap = frame(body, { w: 'fill', h: 60, layout: 'vertical', gap: 4 });
+    txt(wrap, label, 'helper', T.muted);
+    const box = frame(wrap, {
+      w: 'fill', h: 36, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: 'input'
+    });
+    txt(box, value, 'body', T.text, num());
+  });
+  selectField(body, { label: 'Asal Surat', value: 'Semua instansi' });
+  selectField(body, { label: 'Status Disposisi', value: 'Semua status' });
+
+  /* Tombol di dasar lembar, dua-duanya selebar separuh agar memenuhi area sentuh. */
+  const foot = frame(sheet, { w: 'fill', h: 72, layout: 'horizontal', gap: 8, pad: [0, 16, 0, 16], crossAlign: 'center', name: 'panel-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  button(foot, 'Atur Ulang', { variant: 'secondary', width: 'fill' });
+  button(foot, 'Terapkan', { width: 'fill' });
 
   return content;
 }

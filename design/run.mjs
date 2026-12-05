@@ -12,7 +12,8 @@ import {
   keadaanTidakBerwenang, keadaanTidakDitemukan, keadaanValidasi,
   filterSuratMasuk, filterSuratKeluar, filterDisposisi, filterPegawai, filterPengguna,
   notaDinasDaftar, notaDinasTambah, notaDinasDetail, notaDinasBatalkan, filterNotaDinas,
-  konfirmasiKeluar, dashboardAdminRole, mobileSuratMasukDaftar
+  konfirmasiKeluar, dashboardAdminRole, mobileSuratMasukDaftar,
+  mobileDrawer, mobileSuratMasukTambah, mobileSuratMasukDetail, mobileFilter
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -164,7 +165,16 @@ konfirmasiKeluar({ x: COL_LEFT, y: yKonfirmasiKeluar });
 /* --- Tahap 13: Versi mobile (UI_UX bagian 9), bertahap ---
    Satu layar per tahap. Mulai dari daftar karena tabel adalah bagian tersulit. */
 const yMobileMasuk = nextRow();
+const yMobileDrawer = nextRow();
+const yMobileTambah = nextRow();
+const yMobileDetail = nextRow();
+const yMobileFilter = nextRow();
+
 mobileSuratMasukDaftar({ x: COL_LEFT, y: yMobileMasuk });
+mobileDrawer({ x: COL_LEFT, y: yMobileDrawer });
+mobileSuratMasukTambah({ x: COL_LEFT, y: yMobileTambah });
+mobileSuratMasukDetail({ x: COL_LEFT, y: yMobileDetail });
+mobileFilter({ x: COL_LEFT, y: yMobileFilter });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

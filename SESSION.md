@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile, bertahap) sedang berjalan. Layar pertama selesai:
-daftar Surat Masuk 360px. Tiga layar mobile berikutnya menunggu pemeriksaan Anda.**
+Status: **Tahap 13 (versi mobile, bertahap) selesai untuk satu kelompok layar: daftar,
+drawer, form, detail, dan panel filter pada 360px. Layar mobile lain menunggu arahan.**
 
 ---
 
@@ -893,7 +893,11 @@ tersulit untuk layar sempit.
 
 | Frame | Layar |
 |---|---|
-| `43 · Mobile, Surat Masuk Daftar` | 360 x 800, drawer, tabel bergulir mendatar |
+| `43 · Mobile, Surat Masuk Daftar` | 360 x 800, tabel bergulir mendatar |
+| `44 · Mobile, Drawer` | Drawer terbuka, pengguna dan Keluar di dasar |
+| `45 · Mobile, Surat Masuk Tambah` | Form satu kolom, tombol selebar penuh |
+| `46 · Mobile, Surat Masuk Detail` | Satu kolom, dokumen lewat tombol Buka |
+| `47 · Mobile, Panel Filter` | Lembar dari bawah, rentang tanggal ditumpuk |
 
 ### Yang berubah dibanding versi desktop
 
@@ -924,10 +928,41 @@ Karena gulir mendatar tidak selalu terlihat, ditambahkan satu bilah petunjuk:
 - Area sentuh: tombol menu 40x40, tombol pagination 40px, tombol filter 36px.
 - Regresi: **44 frame lama identik piksel per piksel** dengan build sebelumnya.
 
+
+### Kelompok kedua: drawer, form, detail, panel filter
+
+| Hal | Keputusan |
+|---|---|
+| Drawer | Sidebar 240px di atas lapisan gelap; sisa 120px dibiarkan gelap agar terlihat dapat ditutup |
+| Tombol menu dan tutup | 40x40, memenuhi area sentuh minimum |
+| Pengguna dan Keluar | di dasar drawer, karena bilah atas tidak muat untuk keduanya |
+| Form | satu kolom, setiap field selebar penuh, tombol Simpan lalu Batal di dasar |
+| Detail | satu kolom berurutan: informasi, disposisi, dokumen |
+| Pratinjau PDF | **tidak ditanam** di 360px; memakai tombol **Buka Dokumen** sesuai UI_UX 7 |
+| Panel filter | menjadi lembar dari bawah setinggi isinya, bukan popover menempel tombol |
+| Rentang tanggal | dua field ditumpuk, tidak sejajar, karena 328px terlalu sempit untuk dua tanggal |
+
+### Cacat yang ditemukan saat render dan sudah diperbaiki
+
+| Cacat | Penyebab dan perbaikan |
+|---|---|
+| Drawer runtuh, isinya bertumpuk | Tinggi `fill` pada elemen absolut tidak mengikuti induk. Drawer diberi tinggi tetap `MOBILE_H` |
+| Kartu tabel menimpa drawer | Drawer dibuat sebelum `Main`, dan FigCraft menumpuk anak sesuai urutan pembuatan. Pembuatan drawer dipindah ke akhir, setelah content |
+| Nama merek terpotong di drawer | Tombol tutup sebaris dengan teks merek menyisakan 96px. Tombol tutup dipindah ke barisnya sendiri |
+| Perihal terpotong di kartu informasi | `infoCard()` menulis nilai tanpa lebar, jadi satu baris dan terpotong. Nilai kini `sizingH: 'fill'` dan membungkus |
+| Teks merek bergeser 24px di **semua layar desktop** | Padding `Brand` sempat dihapus saat menata drawer, menggeser teks secara global. Padding dikembalikan; ruang drawer diselesaikan dengan baris tutup terpisah |
+| "Pemerintah Kabupaten PALI" melimpah di drawer | Ruang 148px vs teks 158px. Baris ini dipaksa `fill` dan membungkus dua baris, hanya di drawer |
+
+Catatan: cacat "teks merek bergeser 24px" tertangkap karena seluruh 44 frame desktop dibandingkan
+piksel per piksel setelah setiap perubahan. Tanpa perbandingan itu, pergeseran 24px akan lolos
+sebagai "tampak normal".
+
 ### Sisa pekerjaan mobile
 
-Sesuai kesepakatan, tiga layar berikutnya dikerjakan setelah layar ini diperiksa:
-form (tambah surat), detail dengan pratinjau PDF, dan panel filter.
+Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
+dan filter. Layar mobile lain (dashboard per peran, modul pegawai, pengguna, disposisi, nota dinas,
+keadaan kosong dan galat) belum dibuat dan menunggu arahan sebelum dikerjakan, sesuai kesepakatan
+mengerjakan bertahap.
 
 ## 7. Langkah Berikutnya (menunggu persetujuan)
 
