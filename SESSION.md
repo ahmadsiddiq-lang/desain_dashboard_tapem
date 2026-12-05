@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 12 (Dashboard peran Admin) selesai 1 Desember 2026.
-Berikutnya versi mobile (UI_UX bagian 9).**
+Status: **Tahap 13 (versi mobile, bertahap) sedang berjalan. Layar pertama selesai:
+daftar Surat Masuk 360px. Tiga layar mobile berikutnya menunggu pemeriksaan Anda.**
 
 ---
 
@@ -884,6 +884,50 @@ tetapi desain baru punya tiga dashboard. Dashboard peran Admin kini ditambahkan.
 - `verify.mjs`: 44 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
 - Regresi: frame 01, 02, 03, 36, dan 41 identik piksel per piksel dengan build sebelumnya.
 - Peran pada topbar terbaca `Admin`, dan menu Pengguna & Hak Akses terlihat di sidebar.
+
+## 6p. Versi Mobile (Tahap 13, 1 Desember 2026, bertahap)
+
+Permintaan pemilik produk: kerjakan versi mobile **satu layar per tahap**, jangan membuat semuanya
+sekaligus. Layar pertama: **daftar Surat Masuk di 360px**, dipilih karena tabel adalah bagian
+tersulit untuk layar sempit.
+
+| Frame | Layar |
+|---|---|
+| `43 · Mobile, Surat Masuk Daftar` | 360 x 800, drawer, tabel bergulir mendatar |
+
+### Yang berubah dibanding versi desktop
+
+| Hal | Desktop | 360px |
+|---|---|---|
+| Sidebar | tetap 240px | menjadi drawer, dibuka lewat tombol menu 40px di bilah atas |
+| Nama pengguna dan Keluar | di bilah atas | dipindah ke drawer, karena tidak muat bersama tombol menu |
+| Judul dan aksi | satu baris | ditumpuk, tombol aksi selebar penuh |
+| Tabel | 1128px utuh | **tetap 1128px** di dalam wadah bergulir 326px |
+| Filter | tombol berteks | tombol ikon 36px |
+| Pagination | nomor halaman 1 sampai 5 | hanya Sebelumnya dan Berikutnya |
+
+### Keputusan: tabel tidak dipersempit
+
+Tabel **tidak** diubah menjadi kartu atau dipersempit ke 328px. Delapan kolom tidak akan muat dan
+isinya akan terpotong, sehingga melanggar UI_UX 4.3. Yang dipakai: wadah bergulir mendatar di
+**dalam** kartu, sementara halaman sendiri tidak melebar. Ini persis yang diminta UI_UX 4.3
+("di mobile: tabel dapat digulir horizontal di dalam wadahnya; halaman tidak boleh ikut bergulir
+ke samping").
+
+Karena gulir mendatar tidak selalu terlihat, ditambahkan satu bilah petunjuk:
+"Geser ke samping untuk melihat kolom lain." beserta ikon panah.
+
+### Verifikasi
+
+- `verify.mjs`: 45 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Geometri: layar 360x800; `tabel-gulir` 326px, isinya `Tabel` 1128px, tidak melebarkan layar.
+- Area sentuh: tombol menu 40x40, tombol pagination 40px, tombol filter 36px.
+- Regresi: **44 frame lama identik piksel per piksel** dengan build sebelumnya.
+
+### Sisa pekerjaan mobile
+
+Sesuai kesepakatan, tiga layar berikutnya dikerjakan setelah layar ini diperiksa:
+form (tambah surat), detail dengan pratinjau PDF, dan panel filter.
 
 ## 7. Langkah Berikutnya (menunggu persetujuan)
 

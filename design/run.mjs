@@ -12,7 +12,7 @@ import {
   keadaanTidakBerwenang, keadaanTidakDitemukan, keadaanValidasi,
   filterSuratMasuk, filterSuratKeluar, filterDisposisi, filterPegawai, filterPengguna,
   notaDinasDaftar, notaDinasTambah, notaDinasDetail, notaDinasBatalkan, filterNotaDinas,
-  konfirmasiKeluar, dashboardAdminRole
+  konfirmasiKeluar, dashboardAdminRole, mobileSuratMasukDaftar
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -160,6 +160,11 @@ filterNotaDinas({ x: COL_LEFT, y: yNotaFilter });
 /* --- Tahap 11: Konfirmasi keluar (FR-001) --- */
 const yKonfirmasiKeluar = nextRow();
 konfirmasiKeluar({ x: COL_LEFT, y: yKonfirmasiKeluar });
+
+/* --- Tahap 13: Versi mobile (UI_UX bagian 9), bertahap ---
+   Satu layar per tahap. Mulai dari daftar karena tabel adalah bagian tersulit. */
+const yMobileMasuk = nextRow();
+mobileSuratMasukDaftar({ x: COL_LEFT, y: yMobileMasuk });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

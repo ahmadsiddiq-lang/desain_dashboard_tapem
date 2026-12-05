@@ -510,15 +510,27 @@ function ghostPage(content) {
    tidak pernah kosong ketika layar tidak menyebut pengguna secara eksplisit. */
 const DEFAULT_USER = { name: 'Pegawai Contoh 1', role: 'Admin Utama' };
 
-function screenShell({ x, y, name, crumb, active, user = DEFAULT_USER, pengguna = true, konfirmasiKeluar = false, keluarDitekan = false }) {
+/* Ukuran layar ponsel. UI_UX 9 memakai 360px sebagai lebar terkecil yang harus jalan. */
+export const MOBILE_W = 360;
+export const MOBILE_H = 800;
+
+function screenShell({
+  x, y, name, crumb, active, user = DEFAULT_USER, pengguna = true,
+  konfirmasiKeluar = false, keluarDitekan = false, mobile = false
+}) {
+  /* Di bawah 768px sidebar menjadi drawer (UI_UX 9), jadi layar ponsel tidak menampung
+     sidebar tetap: bilah atas memakai tombol menu, dan sidebar digambar terpisah. */
   const screen = frame(null, {
-    x, y, w: 1440, h: 900, fill: T.bg, layout: 'horizontal', clip: true, name
+    x, y, w: mobile ? MOBILE_W : 1440, h: mobile ? MOBILE_H : 900,
+    fill: T.bg, layout: mobile ? 'vertical' : 'horizontal', clip: true, name
   });
-  sidebar(screen, active, { pengguna });
+  if (!mobile) sidebar(screen, active, { pengguna });
   const main = frame(screen, { w: 'fill', h: 'fill', layout: 'vertical', name: 'Main' });
-  topbar(main, crumb, user, { ditekan: keluarDitekan });
+  if (mobile) topbarMobile(main, crumb, user);
+  else topbar(main, crumb, user, { ditekan: keluarDitekan });
   const content = frame(main, {
-    w: 'fill', h: 'fill', layout: 'vertical', gap: 24, pad: 24, name: 'Content'
+    w: 'fill', h: 'fill', layout: 'vertical', gap: mobile ? 16 : 24,
+    pad: mobile ? 16 : 24, name: 'Content'
   });
 
   /* Konfirmasi keluar (FR-001: login dan logout). Modal dibuat setelah content supaya
@@ -563,6 +575,27 @@ function modalKeluar({ screen, user }) {
   button(actions, 'Tetap Masuk', { variant: 'secondary' });
   button(actions, 'Keluar', { variant: 'danger' });
   return modal;
+}
+
+/* Bilah atas ponsel (UI_UX 9): tombol menu untuk membuka drawer, lalu breadcrumb yang
+   dipendekkan menjadi judul halaman. Nama pengguna dan peran dipindah ke dalam drawer,
+   karena di 360px tidak ada ruang untuk keduanya dan tombol Keluar sekaligus. */
+function topbarMobile(main, crumbText) {
+  const tb = frame(main, {
+    w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12],
+    crossAlign: 'center', gap: 12, fill: T.surface, name: 'Topbar'
+  });
+  setP([tb], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+
+  /* Tombol menu berukuran 40px, memenuhi area sentuh minimum (UI_UX 9). */
+  const btn = frame(tb, {
+    w: 40, h: 40, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    radius: 4, name: 'button/Menu'
+  });
+  icon(btn, 'menu', 20, T.text);
+
+  txt(tb, crumbText.split(' / ').pop(), 'strong', T.text);
+  return tb;
 }
 
 function pageHead(parent, title, asOf, { action } = {}) {
@@ -3185,6 +3218,107 @@ export function dashboardAdminRole({ x = 0, y = 0 } = {}) {
     name: '42 · Dashboard, Admin',
     user: { name: 'Pegawai Contoh 10', role: 'Admin' }
   });
+}
+
+/* ============================== 43 · Mobile: Surat Masuk, Daftar */
+/* Layar ponsel 360px (UI_UX 9). Yang berubah dibanding versi desktop:
+   1. Sidebar menjadi drawer, jadi layar hanya berisi bilah atas dan isi.
+   2. Tabel tidak dipersempit. Tabelnya TETAP 1128px di dalam wadah yang bergulir
+      mendatar, karena memaksa 8 kolom ke 328px akan memotong isi. Halaman sendiri
+      tidak boleh bergulir ke samping (UI_UX 4.3 dan 9).
+   3. Aksi utama menjadi selebar penuh di bawah judul.
+   4. Pagination diringkas: hanya Sebelumnya dan Berikutnya, tanpa nomor halaman. */
+export function mobileSuratMasukDaftar({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '43 · Mobile, Surat Masuk Daftar',
+    crumb: crumbText(['E-Surat', 'Surat Masuk']), active: 'masuk', mobile: true
+  });
+
+  /* Judul dan aksi ditumpuk: di 360px tombol tidak muat sebaris dengan H1. */
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Surat Masuk', 'h1', T.text);
+  button(head, 'Tambah Surat Masuk', { iconName: 'plus', width: 'fill' });
+
+  /* Kartu tabel: tinggi mengisi sisa layar, isi tabel bergulir di dalamnya. */
+  const card = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Daftar Surat Masuk'
+  });
+
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari surat', 'body', T.muted);
+
+  /* Filter menjadi tombol ikon 36px dengan label tersembunyi, supaya pencarian
+     tetap mendapat lebar paling besar. */
+  const filterBtn = frame(bar, {
+    w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+  });
+  icon(filterBtn, 'filter', 16, T.text);
+
+  /* Wadah bergulir: lebar 328px (360 dikurangi padding konten 16 kiri-kanan).
+     Isinya tabel 1128px, jadi yang terlihat hanya bagian kiri dan sisanya
+     dapat digulir mendatar. `clip` menahan isi agar tidak melebarkan halaman. */
+  const scroller = frame(card, {
+    w: 'fill', h: 'fill', layout: 'vertical', clip: true, name: 'tabel-gulir'
+  });
+
+  const table = frame(scroller, {
+    w: 1128, h: 'fill', layout: 'vertical', name: 'Tabel'
+  });
+
+  const mcols = SURAT_MASUK_COLS();
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  mcols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'fill', layout: 'vertical', name: 'tbody' });
+  const mrows = [
+    ['0148', '100/9/11/2026', '20 November 2026', '22 November 2026', 'Instansi Contoh 1', 'Undangan Rapat Koordinasi Program', tag('Menunggu', 'warn'), act()],
+    ['0147', '087/7/11/2026', '19 November 2026', '21 November 2026', 'Instansi Contoh 2', 'Permintaan Data Kepegawaian', tag('Diproses', 'info'), act()],
+    ['0146', '090/7/11/2026', '18 November 2026', '20 November 2026', 'Instansi Contoh 3', 'Penyampaian Laporan Triwulan III', tag('Diproses', 'info'), act()],
+    ['0145', '210/11/2026', '18 November 2026', '19 November 2026', 'Instansi Contoh 1', 'Undangan Sosialisasi Kebijakan', tag('Menunggu', 'warn'), act()],
+    ['0144', '045/11/2026', '17 November 2026', '18 November 2026', 'Instansi Contoh 4', 'Permohonan Narasumber Kegiatan', tag('Selesai', 'ok'), act()]
+  ]; 
+  mrows.forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    cells.forEach((raw, i) => tableCell(row, raw, mcols[i]));
+  });
+
+  /* Petunjuk gulir, karena tanpa penanda pengguna tidak tahu tabelnya masih memanjang. */
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  /* Pagination ringkas: dua tombol, tanpa nomor halaman (UI_UX 4.8 disederhanakan
+     untuk 360px). Keduanya 40px agar memenuhi area sentuh. */
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, '1-10 dari 128', 'helper', T.muted, num());
+  frame(foot, { w: 'fill', h: 1 });
+  ['Sebelumnya', 'Berikutnya'].forEach((label, i) => {
+    const b = frame(foot, {
+      w: 1, h: 40, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: `page/${label}`
+    });
+    setP([b], { sizingH: 'hug' });
+    txt(b, label, 'label', i === 0 ? T.muted : T.text);
+  });
+
+  return content;
 }
 
 /* ==================================================== 00 · Token sheet */
