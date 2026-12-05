@@ -814,6 +814,47 @@ berikutnya tidak menulis ulang nilai rgba dan ukuran latar.
 - Regresi: 01, 36, 19, 18, dan 23 **identik piksel per piksel** dengan build sebelumnya.
 - Kontras: teks modal 14,68:1, tombol bahaya 8,31:1, alert info 7,15:1.
 
+## 6n. Audit Menyeluruh (1 Desember 2026)
+
+Pemeriksaan ulang seluruh proyek sebelum melanjutkan. Yang diperiksa dan hasilnya:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Build dari nol (`run.mjs` lalu `figcraft-cli run`) | Bersih, 9094 langkah, tanpa galat |
+| `verify.mjs` | 43 frame, tidak ada tabrakan, tidak ada teks melewati kotak |
+| Ekspor seluruh frame | 43 dari 43 berhasil, tidak ada PNG rusak |
+| Frame kosong atau hampir kosong | Tidak ada; semua frame punya 1000+ warna |
+| Em dash di sumber | 0 |
+| Warna di luar token | Hanya `#00000026` (bayangan, alpha 0,15) dan `#00000066` (overlay, alpha 0,4). Keduanya sesuai UI_UX 2.4 |
+| Radius di luar 4px | **Ditemukan satu**: cincin fokus 6px. Sudah diperbaiki ke 4px |
+| Font | Hanya Source Sans 3 |
+| Kontras seluruh pasangan teks yang dipakai | Lolos. Terendah 4,63:1 (teks bantu di surfaceAlt). Garis tepi `#9CA3AF` 2,54:1 bukan teks, sesuai token untuk hover input |
+| Istilah status di luar PRD | Tidak ada |
+| Label berbahasa Inggris | Tidak ada. "Filter" adalah istilah resmi UI_UX 4.1 |
+| Nama instansi atau pejabat nyata di data contoh | Tidak ada. Kata "Dinas" hanya bagian istilah "Nota Dinas" |
+| Total dan jumlah baris tiap tabel | Semua cocok, termasuk kaki tabel yang menyebut total nol |
+| Setiap frame tercatat di dokumen | 43 dari 43 |
+| Nomor layar yang dirujuk dokumen tetapi tidak ada | Tidak ada |
+| Menu Pengguna & Hak Akses vs peran pengguna | Konsisten di 41 frame; hanya tampil untuk Admin Utama |
+| Sinkronisasi Git | HEAD `fedc61c` sama dengan `origin/main` |
+| `.commandcode/` di repositori | Tidak ada, sudah diabaikan `.gitignore` |
+| Editan belum tersimpan di jendela FigCraft | Tidak ada (`dirty: false`) |
+
+### Satu cacat yang diperbaiki
+
+| Cacat | Penyebab |
+|---|---|
+| Cincin fokus memakai radius 6px, menyimpang dari token | Ditulis 6px agar cincin terlihat di luar sudut kotak. Tidak perlu: padding 3px sudah memberi jarak. Sekarang 4px, dan hasilnya tetap terbaca |
+
+### Hal yang masih terbuka dan bukan cacat
+
+- **Versi mobile belum dibuat.** UI_UX bagian 9 meminta 360px, 768px, dan 1280px; kanvas masih
+  hanya berisi frame 1440px. Ini langkah berikutnya, bukan kelalaian.
+- **Peran Admin belum punya dashboard.** Tiga dashboard yang ada memakai Admin Utama, Atasan, dan
+  Staf. PRD 3.6 memberi Admin hak "Mengelola pengguna sesuai permission", jadi untuk peran ini
+  perlu keputusan apakah menu Pengguna & Hak Akses ditampilkan.
+- **WORKFLOW D3 (konfigurasi sistem)** tetap tertahan karena daftar konfigurasi belum dirinci PRD.
+
 ## 7. Langkah Berikutnya (menunggu persetujuan)
 
 Urutan ini mengikuti ketergantungan di `WORKFLOW.md`, bukan sekadar urutan menu. Catatan penting:

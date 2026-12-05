@@ -748,7 +748,10 @@ function field(parent, { label, value = '', placeholder, required = false, error
   const ring = focus
     ? frame(wrap, {
       w: 'fill', h: 42, layout: 'horizontal', pad: 3,
-      stroke: T.primary, strokeWeight: 2, radius: 6, name: 'focus-ring'
+      /* Radius tetap 4px seperti semua elemen lain (UI_UX 2.4 aturan 1). Nilai 6 pernah
+         dipakai supaya cincin terlihat di luar sudut kotak; hasilnya menyimpang dari token
+         dan tidak perlu: padding 3px sudah memberi jarak yang cukup. */
+      stroke: T.primary, strokeWeight: 2, radius: 4, name: 'focus-ring'
     })
     : wrap;
 
