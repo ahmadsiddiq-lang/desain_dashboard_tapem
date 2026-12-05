@@ -18,7 +18,8 @@ import {
   mobileSuratKeluarDaftar, mobileSuratKeluarBuatNomor, mobileSuratKeluarNomor,
   mobileSuratKeluarLengkapi, mobileSuratKeluarDetail,
   mobileNotaDinasDaftar, mobileNotaDinasTambah, mobileNotaDinasDetail,
-  mobilePegawaiDaftar, mobilePegawaiDetail, mobilePegawaiTambah
+  mobilePegawaiDaftar, mobilePegawaiDetail, mobilePegawaiTambah,
+  mobileDisposisiDaftar, mobileDisposisiBerikan, mobileDisposisiDetail
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -36,6 +37,26 @@ const COL_RIGHT = 1520;
 const SCREEN_W = 1440;
 const SCREEN_H = 900;
 const GAP = 280;
+
+/* Layar ponsel tingginya mengikuti isi (bisa lebih dari 1000px), sedangkan baris kanvas
+   dihitung dari SCREEN_H + GAP. Karena itu jarak antar-frame mobile dihitung ulang setelah
+   build memakai tinggi sebenarnya: `mobileRow()` mencatat frame yang dibuat dan menaikkan
+   y sebesar tinggi nyata frame sebelumnya. Tanpa ini, frame 1541px akan menabrak frame
+   berikutnya di baris yang hanya diberi 1180px. */
+/* Tinggi frame mobile baru diketahui setelah auto layout di FigCraft, bukan di sini.
+   Karena itu dipakai jarak tetap yang lebih besar dari layar mobile tertinggi saat ini
+   (1541px). Bila nanti ada layar yang melebihi MOBILE_PITCH, `node verify.mjs` akan
+   melaporkan tabrakan, jadi jarak ini aman untuk dijaga. */
+const MOBILE_PITCH = 1700;
+/* mobileBottom diisi saat blok mobile dimulai, yaitu setelah semua baris desktop selesai,
+   supaya layar mobile tidak menimpa layar desktop. */
+let mobileBottom = 0;
+const mobileRow = (build) => {
+  const startY = mobileBottom;
+  const result = build(startY);
+  mobileBottom = startY + MOBILE_PITCH;
+  return result;
+};
 
 const TOKEN_H = 1166;
 const TOKEN_W = 720;
@@ -167,65 +188,38 @@ filterNotaDinas({ x: COL_LEFT, y: yNotaFilter });
 const yKonfirmasiKeluar = nextRow();
 konfirmasiKeluar({ x: COL_LEFT, y: yKonfirmasiKeluar });
 
-/* --- Tahap 13: Versi mobile (UI_UX bagian 9), bertahap ---
-   Satu layar per tahap. Mulai dari daftar karena tabel adalah bagian tersulit. */
-const yMobileMasuk = nextRow();
-const yMobileDrawer = nextRow();
-const yMobileTambah = nextRow();
-const yMobileDetail = nextRow();
-const yMobileFilter = nextRow();
+/* --- Tahap 13: Versi mobile (UI_UX bagian 9) ---
+   Tinggi layar ponsel mengikuti isi, jadi posisi dihitung dari tinggi NYATA hasil build,
+   bukan dari SCREEN_H. `mobileRow()` membuat frame lalu memakai tinggi sebenarnya untuk
+   menaikkan baris berikutnya. Layar mobile disusun berurutan tanpa label posisi tetap,
+   karena posisinya bergantung pada tinggi tiap layar. */
+/* Semua baris desktop sudah selesai; mulai mobile di bawahnya. */
+mobileBottom = y;
 
-mobileSuratMasukDaftar({ x: COL_LEFT, y: yMobileMasuk });
-mobileDrawer({ x: COL_LEFT, y: yMobileDrawer });
-mobileSuratMasukTambah({ x: COL_LEFT, y: yMobileTambah });
-mobileSuratMasukDetail({ x: COL_LEFT, y: yMobileDetail });
-mobileFilter({ x: COL_LEFT, y: yMobileFilter });
-
-const yMobileDash = nextRow();
-const yMobileLogin = nextRow();
-const yMobileLoginGalat = nextRow();
-
-mobileDashboard({ x: COL_LEFT, y: yMobileDash });
-mobileLogin({ x: COL_LEFT, y: yMobileLogin });
-mobileLogin({ x: COL_LEFT, y: yMobileLoginGalat, galat: true });
-
-const yMobileDashAtasan = nextRow();
-const yMobileDashStaf = nextRow();
-
-mobileDashboardAtasan({ x: COL_LEFT, y: yMobileDashAtasan });
-mobileDashboardStaf({ x: COL_LEFT, y: yMobileDashStaf });
-
-/* Modul Surat Keluar versi mobile: daftar, buat nomor, nomor dialokasikan,
-   lengkapi pencatatan, dan detail. */
-const yMobKeluarDaftar = nextRow();
-const yMobKeluarBuat = nextRow();
-const yMobKeluarNomor = nextRow();
-const yMobKeluarLengkapi = nextRow();
-const yMobKeluarDetail = nextRow();
-
-mobileSuratKeluarDaftar({ x: COL_LEFT, y: yMobKeluarDaftar });
-mobileSuratKeluarBuatNomor({ x: COL_LEFT, y: yMobKeluarBuat });
-mobileSuratKeluarNomor({ x: COL_LEFT, y: yMobKeluarNomor });
-mobileSuratKeluarLengkapi({ x: COL_LEFT, y: yMobKeluarLengkapi });
-mobileSuratKeluarDetail({ x: COL_LEFT, y: yMobKeluarDetail });
-
-/* Modul Nota Dinas versi mobile: daftar, tambah, detail. */
-const yMobNotaDaftar = nextRow();
-const yMobNotaTambah = nextRow();
-const yMobNotaDetail = nextRow();
-
-mobileNotaDinasDaftar({ x: COL_LEFT, y: yMobNotaDaftar });
-mobileNotaDinasTambah({ x: COL_LEFT, y: yMobNotaTambah });
-mobileNotaDinasDetail({ x: COL_LEFT, y: yMobNotaDetail });
-
-/* Modul Pegawai versi mobile: daftar, detail, tambah. */
-const yMobPegawaiDaftar = nextRow();
-const yMobPegawaiDetail = nextRow();
-const yMobPegawaiTambah = nextRow();
-
-mobilePegawaiDaftar({ x: COL_LEFT, y: yMobPegawaiDaftar });
-mobilePegawaiDetail({ x: COL_LEFT, y: yMobPegawaiDetail });
-mobilePegawaiTambah({ x: COL_LEFT, y: yMobPegawaiTambah });
+mobileRow((y) => mobileSuratMasukDaftar({ x: COL_LEFT, y }));
+mobileRow((y) => mobileDrawer({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratMasukTambah({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratMasukDetail({ x: COL_LEFT, y }));
+mobileRow((y) => mobileFilter({ x: COL_LEFT, y }));
+mobileRow((y) => mobileDashboard({ x: COL_LEFT, y }));
+mobileRow((y) => mobileLogin({ x: COL_LEFT, y }));
+mobileRow((y) => mobileLogin({ x: COL_LEFT, y: y, galat: true }));
+mobileRow((y) => mobileDashboardAtasan({ x: COL_LEFT, y }));
+mobileRow((y) => mobileDashboardStaf({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratKeluarDaftar({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratKeluarBuatNomor({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratKeluarNomor({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratKeluarLengkapi({ x: COL_LEFT, y }));
+mobileRow((y) => mobileSuratKeluarDetail({ x: COL_LEFT, y }));
+mobileRow((y) => mobileNotaDinasDaftar({ x: COL_LEFT, y }));
+mobileRow((y) => mobileNotaDinasTambah({ x: COL_LEFT, y }));
+mobileRow((y) => mobileNotaDinasDetail({ x: COL_LEFT, y }));
+mobileRow((y) => mobilePegawaiDaftar({ x: COL_LEFT, y }));
+mobileRow((y) => mobilePegawaiDetail({ x: COL_LEFT, y }));
+mobileRow((y) => mobilePegawaiTambah({ x: COL_LEFT, y }));
+mobileRow((y) => mobileDisposisiDaftar({ x: COL_LEFT, y }));
+mobileRow((y) => mobileDisposisiBerikan({ x: COL_LEFT, y }));
+mobileRow((y) => mobileDisposisiDetail({ x: COL_LEFT, y }));
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile) selesai untuk enam kelompok, termasuk tiga modul lengkap
-(Surat Keluar, Nota Dinas, Pegawai). Dua puluh satu layar mobile tersedia.**
+Status: **Tahap 13 (versi mobile) selesai untuk tujuh kelompok, termasuk empat modul lengkap
+(Surat Keluar, Nota Dinas, Pegawai, Disposisi). Dua puluh empat layar mobile tersedia.**
 
 ---
 
@@ -914,6 +914,9 @@ tersulit untuk layar sempit.
 | `60 · Mobile, Daftar Pegawai` | Tabel 1128px bergulir, lima baris tiga status akun |
 | `61 · Mobile, Detail Pegawai` | Empat kartu ditumpuk, label 108px |
 | `62 · Mobile, Tambah Pegawai` | Form satu kolom, pilihan akun ditumpuk |
+| `63 · Mobile, Disposisi Daftar` | Tabel 1128px bergulir, 4 baris empat status |
+| `64 · Mobile, Disposisi Berikan` | Form satu kolom, surat dipecah dua field |
+| `65 · Mobile, Disposisi Detail` | Informasi, instruksi, riwayat, status WhatsApp |
 
 ### Yang berubah dibanding versi desktop
 
@@ -1114,6 +1117,41 @@ frame 53 yang dilaporkan. Tanpa pemeriksaan itu, tiga layar daftar akan dikirim 
 - Audit simpul: 21 frame mobile, tidak ada yang runtuh.
 - Regresi: **44 frame desktop identik piksel per piksel**.
 - Tombol Simpan dan Batal di form terlihat penuh, berkat tinggi frame yang mengikuti isi.
+
+
+### Kelompok kedelapan: modul Disposisi
+
+| Hal | Keputusan |
+|---|---|
+| Daftar | kolom persis PRD 4.4.A, tabel 1128px dalam wadah bergulir |
+| Berikan | pratinjau surat di kanan tidak ikut; konteks surat dibaca dari field hanya baca |
+| Berikan | field "Surat" dipecah menjadi nomor dan perihal, karena nilai gabungan 313px melebihi ruang input 270px |
+| Detail | kontrol perbarui status ditumpuk: select selebar kartu, tombol selebar penuh |
+| Detail | tombol Kirim Ulang dipindah ke bawah kartu, bukan di kepala kartu |
+
+### Cacat yang ditemukan saat render dan sudah diperbaiki
+
+| Cacat | Penyebab dan perbaikan |
+|---|---|
+| Nilai hanya baca melimpah keluar input | "100/9/11/2026 (Undangan Rapat Koordinasi Program)" 313px di ruang 270px. Dipecah dua field, hanya di mobile |
+| Tombol Kirim Ulang terpotong | Sebagai aksi kepala kartu, judul 186px + tombol tidak muat dalam 328px. Dipindah ke bawah kartu, selebar penuh |
+| Select status melewati tepi kartu | `inlineSelect` dipanggil dengan lebar tetap 328px padahal kartu berpadding 16px (ruang 296px). Kini menerima `'fill'` |
+| Seluruh frame mobile menumpuk di y 0 | `mobileBottom` diinisialisasi dari `y` sebelum variabel itu ada, lalu `screen.height` dibaca 0. Diperbaiki: kursor digeser dengan jarak tetap `MOBILE_PITCH` dan dimulai setelah baris desktop |
+
+### Catatan proses
+
+Dua kesalahan saya sendiri di tahap ini, keduanya tertangkap pemeriksa:
+
+1. `verify.mjs` sempat melaporkan **ratusan tabrakan palsu** karena semua frame mobile berada di
+   y 0. Pemeriksa bekerja benar; datanya yang salah.
+2. Perubahan field "Surat" mengenai **desktop dan mobile sekaligus**, membuat frame 10 berubah.
+   Perbandingan piksel per piksel pada 44 frame desktop menangkapnya, dan desktop dikembalikan
+   seperti semula.
+
+### Verifikasi
+
+- `verify.mjs`: 68 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: **44 frame desktop identik piksel per piksel**.
 
 ### Sisa pekerjaan mobile
 

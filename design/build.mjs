@@ -943,6 +943,8 @@ function textArea(parent, { label, value = '', placeholder, required = false, ro
 /* Pemilih ringkas tanpa label, untuk baris judul. Labelnya sudah diberikan judul
    halaman di sebelahnya, sehingga label di atas input hanya akan mengulang. */
 function inlineSelect(parent, value, width = 132) {
+  /* `width` boleh 'fill' untuk dipakai di dalam kartu berpadding, tempat lebar tetap
+     akan melewati tepi kartu. */
   const box = frame(parent, {
     w: width, h: 36, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', gap: 8,
     fill: T.surface, stroke: T.border, radius: 4, name: 'select/status'
@@ -1856,7 +1858,9 @@ export function disposisiBerikan({ x = 0, y = 0 } = {}) {
   frame(cardHead, { w: 'fill', h: 1 });
   txt(cardHead, '* wajib diisi', 'helper', T.muted);
 
-  /* Surat hanya baca, ditampilkan sebagai nomor + perihal (UI_UX 5.4). */
+  /* Surat hanya baca, ditampilkan sebagai nomor + perihal (UI_UX 5.4). Di desktop
+     keduanya muat dalam satu baris; versi ponsel memecahnya menjadi dua field karena
+     ruang inputnya hanya 270px. */
   field(card, {
     label: 'Surat', value: '100/9/11/2026 (Undangan Rapat Koordinasi Program)',
     readOnly: true, wide: true
@@ -4611,6 +4615,248 @@ export function mobilePegawaiTambah({ x = 0, y = 0 } = {}) {
 
   button(content, 'Simpan', { width: 'fill' });
   button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+
+/* ========================= 63 · Mobile: Disposisi, Daftar */
+/* Kolom persis PRD 4.4.A, sama dengan frame 11. Tabel tetap 1128px di dalam wadah
+   bergulir; instruksi dan tenggat tidak bisa dipadatkan tanpa memotong isi. */
+export function mobileDisposisiDaftar({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '63 · Mobile, Disposisi Daftar',
+    crumb: crumbText(['E-Surat', 'Disposisi']), active: 'disposisi', mobile: true
+  });
+
+  txt(content, 'Disposisi', 'h1', T.text);
+  txt(content, 'Data per 24 November 2026', 'helper', T.mutedOnBg);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Tabel Disposisi'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari disposisi', 'body', T.muted);
+  const filterBtn = frame(bar, {
+    w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+  });
+  icon(filterBtn, 'filter', 16, T.text);
+
+  const scroller = frame(card, { w: 'fill', h: 'hug', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+  setP([scroller], { sizingV: 'hug' });
+  const table = frame(scroller, { w: 1128, h: 'hug', layout: 'vertical', name: 'Tabel' });
+  setP([table], { sizingV: 'hug' });
+
+  const cols = [
+    { l: 'Surat Masuk', w: 88 },
+    { l: 'Perihal', w: 190 },
+    { l: 'Tgl. Disposisi', w: 124 },
+    { l: 'Pemberi', w: 132 },
+    { l: 'Penerima', w: 132 },
+    { l: 'Instruksi', w: 140 },
+    { l: 'Tenggat', w: 132 },
+    { l: 'Status', w: 100 },
+    { l: 'Aksi', w: 90, align: 'right' }
+  ];
+
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  cols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'hug', layout: 'vertical', name: 'tbody' });
+  setP([body], { sizingV: 'hug' });
+
+  /* Empat baris mewakili empat status PRD, termasuk tenggat terlambat dan mendekati. */
+  const mrows = [
+    [['0148', 'helper', T.muted], ['Undangan Rapat Koordinasi Program', null, null, 2], ['22 November 2026', 'helper'], ['Pegawai Contoh 8', null], ['Pegawai Contoh 3', null], ['Hadiri dan siapkan bahan paparan', 'bodySm', null, 2], late('23 November 2026'), tag('Menunggu', 'warn')],
+    [['0147', 'helper', T.muted], ['Permintaan Data Kepegawaian', null, null, 2], ['21 November 2026', 'helper'], ['Pegawai Contoh 8', null], ['Pegawai Contoh 2', null], ['Kumpulkan data kepegawaian terbaru', 'bodySm', null, 2], near('25 November 2026'), tag('Diproses', 'info')],
+    [['0143', 'helper', T.muted], ['Pemberitahuan Perubahan Jadwal', null, null, 2], ['23 November 2026', 'helper'], ['Pegawai Contoh 8', null], ['Pegawai Contoh 5', null], ['Sesuaikan jadwal kegiatan internal', 'bodySm', null, 2], due('08 Desember 2026'), tag('Selesai', 'ok')],
+    [['0141', 'helper', T.muted], ['Undangan Rapat Evaluasi Anggaran', null, null, 2], ['24 November 2026', 'helper'], ['Pegawai Contoh 8', null], ['Pegawai Contoh 6', null], ['Hadiri rapat evaluasi anggaran', 'bodySm', null, 2], due('15 Desember 2026'), tag('Dibatalkan', 'neutral')]
+  ];
+
+  mrows.forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    cells.forEach((raw, i) => {
+      if (Array.isArray(raw)) {
+        const [v, style, color, maxLines] = raw;
+        return tableCell(row, { v, style: style || 'bodySm', color: color || T.text, maxLines: maxLines || 1 }, cols[i]);
+      }
+      return tableCell(row, raw, cols[i]);
+    });
+    tableCell(row, act(), cols[8]);
+  });
+
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, '1-10 dari 42', 'helper', T.muted, num());
+  frame(foot, { w: 'fill', h: 1 });
+  ['Sebelumnya', 'Berikutnya'].forEach((label, i) => {
+    const b = frame(foot, {
+      w: 1, h: 40, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: `page/${label}`
+    });
+    setP([b], { sizingH: 'hug' });
+    txt(b, label, 'label', i === 0 ? T.muted : T.text);
+  });
+
+  return content;
+}
+
+/* ========================= 64 · Mobile: Disposisi, Berikan */
+/* Form satu kolom. Pratinjau surat di kanan (desktop) tidak ikut, karena di 360px ia
+   hanya menyisakan kolom sempit; konteks surat tetap terbaca pada field "Surat" hanya baca. */
+export function mobileDisposisiBerikan({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '64 · Mobile, Disposisi Berikan',
+    crumb: crumbText(['E-Surat', 'Surat Masuk', 'Berikan Disposisi']), active: 'masuk', mobile: true
+  });
+
+  txt(content, 'Berikan Disposisi', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Disposisi'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Disposisi', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  /* Nilai hanya baca ini 313px pada 14px, sedangkan ruang input di ponsel 270px.
+     Baris dilebur menjadi dua baris terpisah supaya tidak melimpah. */
+  field(card, { label: 'Surat', value: '100/9/11/2026', readOnly: true, wide: true });
+  field(card, { label: 'Perihal Surat', value: 'Undangan Rapat Koordinasi Program', readOnly: true, wide: true });
+
+  /* Satu penerima per disposisi; daftar berasal dari modul Pegawai (WORKFLOW C3). */
+  selectField(card, { label: 'Pegawai Penerima', value: 'Pegawai Contoh 3 (Analis Kepegawaian)', required: true });
+  paragraph(card, 'Dapat dicari berdasarkan nama atau NIP.', 'helper', T.muted, 'fill');
+
+  textArea(card, {
+    label: 'Isi Instruksi', required: true, rows: 4,
+    value: 'Mohon ditindaklanjuti sesuai jadwal yang tercantum pada surat, dan laporkan hasilnya setelah rapat selesai.'
+  });
+
+  field(card, { label: 'Tenggat Waktu', value: '28 November 2026', wide: true, hint: 'Opsional.' });
+  field(card, { label: 'Pemberi Disposisi', value: 'Pegawai Contoh 8 (Atasan)', readOnly: true, wide: true });
+
+  alertBox(card, {
+    tone: 'info',
+    message: 'Pegawai penerima akan menerima pemberitahuan melalui WhatsApp. Disposisi tetap tersimpan meskipun pengiriman gagal.'
+  });
+
+  button(content, 'Simpan Disposisi', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ========================= 65 · Mobile: Disposisi, Detail */
+/* Isi mengikuti UI_UX 5.5 ditumpuk satu kolom: informasi, riwayat status, status
+   WhatsApp. Kontrol perbarui status memakai select + tombol selebar penuh. */
+export function mobileDisposisiDetail({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '65 · Mobile, Disposisi Detail',
+    crumb: crumbText(['E-Surat', 'Disposisi', 'Detail']), active: 'disposisi', mobile: true
+  });
+
+  txt(content, 'Disposisi', 'h1', T.text);
+
+  /* Kontrol status: select dan tombol ditumpuk, bukan sebaris seperti desktop. */
+  const update = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 8, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Perbarui Status'
+  });
+  setP([update], { sizingV: 'hug' });
+  txt(update, 'Perbarui Status', 'h3', T.text);
+  /* Lebar 'fill', bukan 328px: kartu berpadding 16px, jadi ruang sebenarnya 296px. */
+  inlineSelect(update, 'Menunggu', 'fill');
+  button(update, 'Perbarui Status', { width: 'fill' });
+
+  infoCard(content, 'Informasi Disposisi', [
+    ['Surat Masuk', '0148'],
+    ['Perihal', 'Undangan Rapat Koordinasi Program'],
+    ['Pemberi', 'Pegawai Contoh 8'],
+    ['Penerima', 'Pegawai Contoh 3'],
+    ['Tanggal Disposisi', '22 November 2026'],
+    ['Tenggat Waktu', '23 November 2026', { color: T.danFg }],
+    ['Status', 'Menunggu', 'warn']
+  ], { labelW: 108, gap: 8 });
+
+  const instr = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 4, pad: 16, fill: T.surface, stroke: T.border, radius: 4, name: 'Instruksi' });
+  setP([instr], { sizingV: 'hug' });
+  txt(instr, 'Instruksi', 'h3', T.text);
+  hline(instr);
+  paragraph(instr, 'Hadiri rapat koordinasi program dan siapkan bahan paparan sesuai jadwal pada surat.',
+    'body', T.text, 'fill');
+
+  /* Riwayat status memakai pola garis waktu yang sama dengan frame 12, dipersempit
+     mengikuti lebar kartu 328px. */
+  const hist = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 0,
+    fill: T.surface, stroke: T.border, radius: 4, clip: true, name: 'Riwayat Status'
+  });
+  setP([hist], { sizingV: 'hug' });
+  const hh = frame(hist, { w: 'fill', h: 40, layout: 'horizontal', pad: [0, 16, 0, 16], crossAlign: 'center', name: 'panel-head' });
+  setP([hh], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hh, 'Riwayat Status', 'h3', T.text);
+
+  const histBody = frame(hist, { w: 'fill', h: 'hug', layout: 'vertical', pad: [8, 16, 8, 16], name: 'tbody' });
+  setP([histBody], { sizingV: 'hug' });
+  [
+    ['Menunggu', 'Pegawai Contoh 8', '22 November 2026, 14.30 WIB', 'warn'],
+    ['Diproses', 'Pegawai Contoh 3', '22 November 2026, 15.10 WIB', 'info'],
+    ['Menunggu', 'Pegawai Contoh 8', '23 November 2026, 09.05 WIB', 'warn']
+  ].forEach(([status, who, when, tone], i, arr) => {
+    const row = frame(histBody, { w: 'fill', h: 44, layout: 'horizontal', gap: 12, crossAlign: 'min', name: 'riwayat-row' });
+    const mark = frame(row, { w: 16, h: 44, layout: 'vertical', crossAlign: 'center', name: 'penanda' });
+    if (i < arr.length - 1) {
+      rect(mark, { w: 1, h: 32, fill: T.border, x: 7.5, y: 20, absolute: true, name: 'garis' });
+    }
+    rect(mark, {
+      w: 8, h: 8, radius: 4, x: 4, y: 8, absolute: true, name: 'titik',
+      fill: { warn: T.warnBorder, info: T.infoBorder, ok: T.okBorder, neutral: T.neutralBorder }[tone]
+    });
+    const col = frame(row, { w: 'fill', h: 'hug', layout: 'vertical', gap: 2 });
+    setP([col], { sizingV: 'hug' });
+    const top = frame(col, { w: 'fill', h: 20, layout: 'horizontal', gap: 8, crossAlign: 'center' });
+    badge(top, status, tone);
+    frame(top, { w: 'fill', h: 1 });
+    txt(top, who, 'helper', T.muted);
+    txt(col, when, 'helper', T.muted, num());
+  });
+
+  /* Status pengiriman WhatsApp (UI_UX 5.5). Tombol Kirim Ulang ditaruh di bawah kartu,
+     selebar penuh: sebagai aksi di kepala kartu ia terpotong, karena 328px dikurangi
+     label 108px tidak menyisakan ruang untuk judul dan tombol sekaligus. */
+  infoCard(content, 'Status Pengiriman WhatsApp', [
+    ['Status', 'Gagal', 'dan'],
+    ['Waktu Kirim', '22 November 2026, 14.31 WIB'],
+    ['Nomor Tujuan', '0812-0000-0003']
+  ], { labelW: 108, gap: 8 });
+  button(content, 'Kirim Ulang', { variant: 'secondary', iconName: 'send', width: 'fill' });
+
+  button(content, 'Lihat Surat Masuk', { variant: 'secondary', iconName: 'arrow-left', width: 'fill' });
 
   return content;
 }
