@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile) selesai untuk empat kelompok, termasuk satu modul lengkap
-(Surat Keluar). Lima belas layar mobile tersedia.**
+Status: **Tahap 13 (versi mobile) selesai untuk lima kelompok, termasuk dua modul lengkap
+(Surat Keluar, Nota Dinas). Delapan belas layar mobile tersedia.**
 
 ---
 
@@ -908,6 +908,9 @@ tersulit untuk layar sempit.
 | `54 · Mobile, Surat Keluar Nomor Dialokasikan` | Nomor dan Salin ditumpuk, langkah berikutnya |
 | `55 · Mobile, Surat Keluar Lengkapi` | Form satu kolom, unggah PDF final |
 | `56 · Mobile, Surat Keluar Detail` | Informasi, keterangan, pembatalan di dasar |
+| `57 · Mobile, Nota Dinas Daftar` | Tabel 1128px bergulir, nomor Romawi |
+| `58 · Mobile, Nota Dinas Tambah` | Form satu kolom, ketentuan penomoran sebagai alert |
+| `59 · Mobile, Nota Dinas Detail` | Informasi, dokumen lewat Buka Dokumen, pembatalan |
 
 ### Yang berubah dibanding versi desktop
 
@@ -1044,11 +1047,33 @@ tambalan berurutan pada berkas yang sama.
 - `verify.mjs`: 59 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
 - Regresi: **54 layar lama identik piksel per piksel**.
 
+
+### Kelompok keenam: modul Nota Dinas
+
+Tiga layar mobile mengikuti pola Surat Keluar, dengan perbedaan isi sesuai spesifikasi Nota Dinas.
+
+| Hal | Keputusan |
+|---|---|
+| Daftar | kolom sama dengan frame 36; nomor bulan Romawi dan urut tahunan tetap terbaca |
+| Tambah | nomor dan tanggal ditumpuk, bukan sejajar seperti desktop |
+| Tambah | ketentuan penomoran dipadatkan menjadi satu alert, bukan kartu terpisah seperti desktop, agar form tidak terlalu panjang di ponsel |
+| Detail | dokumen lewat tombol **Buka Dokumen**, bukan pratinjau tertanam |
+| Detail | pembatalan di paling bawah, jauh dari aksi ubah metadata |
+| Tombol utama | selebar penuh di ketiga layar |
+
+Nomor contoh mengikuti simulasi counter tahunan: `100/1/I/2026` sampai `100/4/XI/2026`, bukan
+urutan baru yang dikarang.
+
+### Verifikasi
+
+- `verify.mjs`: 62 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: **59 layar lama identik piksel per piksel**.
+
 ### Sisa pekerjaan mobile
 
 Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
-dan filter. Surat Keluar kini lengkap. Yang belum punya versi mobile: modul pegawai, pengguna, disposisi,
-nota dinas, keadaan kosong dan galat, serta panel filter modul selain surat masuk.
+dan filter. Surat Keluar dan Nota Dinas kini lengkap. Yang belum punya versi mobile: modul pegawai,
+pengguna, disposisi, keadaan kosong dan galat, serta panel filter modul selain surat masuk.
 
 Delapan layar yang ada mewakili semua pola: navigasi, daftar bergulir, form, detail, filter,
 ringkasan, dan autentikasi. Sisanya mengikuti pola yang sama, jadi dapat dikerjakan per modul

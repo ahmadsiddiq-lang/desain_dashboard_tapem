@@ -16,7 +16,8 @@ import {
   mobileDrawer, mobileSuratMasukTambah, mobileSuratMasukDetail, mobileFilter,
   mobileDashboard, mobileLogin, mobileDashboardAtasan, mobileDashboardStaf,
   mobileSuratKeluarDaftar, mobileSuratKeluarBuatNomor, mobileSuratKeluarNomor,
-  mobileSuratKeluarLengkapi, mobileSuratKeluarDetail
+  mobileSuratKeluarLengkapi, mobileSuratKeluarDetail,
+  mobileNotaDinasDaftar, mobileNotaDinasTambah, mobileNotaDinasDetail
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -206,6 +207,15 @@ mobileSuratKeluarBuatNomor({ x: COL_LEFT, y: yMobKeluarBuat });
 mobileSuratKeluarNomor({ x: COL_LEFT, y: yMobKeluarNomor });
 mobileSuratKeluarLengkapi({ x: COL_LEFT, y: yMobKeluarLengkapi });
 mobileSuratKeluarDetail({ x: COL_LEFT, y: yMobKeluarDetail });
+
+/* Modul Nota Dinas versi mobile: daftar, tambah, detail. */
+const yMobNotaDaftar = nextRow();
+const yMobNotaTambah = nextRow();
+const yMobNotaDetail = nextRow();
+
+mobileNotaDinasDaftar({ x: COL_LEFT, y: yMobNotaDaftar });
+mobileNotaDinasTambah({ x: COL_LEFT, y: yMobNotaTambah });
+mobileNotaDinasDetail({ x: COL_LEFT, y: yMobNotaDetail });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

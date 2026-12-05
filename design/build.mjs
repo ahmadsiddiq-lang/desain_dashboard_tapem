@@ -4159,6 +4159,224 @@ export function mobileSuratKeluarDetail({ x = 0, y = 0 } = {}) {
 }
 
 
+/* ========================= 57 · Mobile: Nota Dinas, Daftar */
+/* Nomor memakai bulan Romawi dan urut tahunan (spesifikasi 30 November 2026). Kolom sama
+   dengan frame 36; tabel tetap 1128px di dalam wadah bergulir 328px. */
+export function mobileNotaDinasDaftar({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '57 · Mobile, Nota Dinas Daftar',
+    crumb: crumbText(['E-Surat', 'Nota Dinas']), active: 'nota', mobile: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Nota Dinas', 'h1', T.text);
+  button(head, 'Tambah Nota Dinas', { iconName: 'plus', width: 'fill' });
+
+  const card = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Tabel Nota Dinas'
+  });
+
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari nota dinas', 'body', T.muted);
+  const filterBtn = frame(bar, {
+    w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+  });
+  icon(filterBtn, 'filter', 16, T.text);
+
+  const scroller = frame(card, { w: 'fill', h: 'fill', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+  const table = frame(scroller, { w: 1128, h: 'fill', layout: 'vertical', name: 'Tabel' });
+
+  /* Kolom sama dengan frame 36 (total 1128px). */
+  const cols = [
+    { l: 'Nomor Nota Dinas', w: 168 },
+    { l: 'Tanggal', w: 136 },
+    { l: 'Perihal', w: 268 },
+    { l: 'Tujuan', w: 158 },
+    { l: 'Dicatat Oleh', w: 148 },
+    { l: 'Status', w: 108 },
+    { l: 'Dokumen', w: 74 },
+    { l: 'Aksi', w: 68, align: 'right' }
+  ];
+
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  cols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'fill', layout: 'vertical', name: 'tbody' });
+
+  /* Nomor dari simulasi counter tahunan: 100/1/I/2026 sampai 100/4/XI/2026, lalu
+     100/1/I/2027 setelah reset tahun. Beberapa baris ditampilkan agar gulir mendatar
+     terbukti. */
+  const docCell = (label) => (label === 'PDF'
+    ? { v: 'PDF', style: 'label', color: T.primary }
+    : { v: 'Belum ada', style: 'helper', color: T.muted });
+
+  const mrows = [
+    ['100/4/XI/2026', '24 November 2026', 'Permohonan Data Dukung Evaluasi Program', 'Bagian Perencanaan', 'Pegawai Contoh 1', tag('Tercatat', 'ok'), 'PDF'],
+    ['100/3/III/2026', '20 Maret 2026', 'Undangan Rapat Koordinasi Internal', 'Seluruh Bidang', 'Pegawai Contoh 2', tag('Tercatat', 'ok'), 'PDF'],
+    ['100/2/II/2026', '15 Februari 2026', 'Penyampaian Jadwal Kegiatan Triwulan', 'Sekretariat', 'Pegawai Contoh 1', tag('Dibatalkan', 'neutral'), 'Belum ada'],
+    ['100/1/I/2026', '10 Januari 2026', 'Permintaan Konfirmasi Data Pegawai', 'Bagian Kepegawaian', 'Pegawai Contoh 3', tag('Tercatat', 'ok'), 'PDF'],
+    ['100/5/XI/2026', '25 November 2026', 'Pemberitahuan Perubahan Jadwal Rapat', 'Bagian Umum', 'Pegawai Contoh 2', tag('Dialokasikan', 'warn'), 'Belum ada']
+  ];
+
+  mrows.forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    cells.forEach((raw, i) => {
+      if (i === 6) return tableCell(row, docCell(raw), cols[6]);
+      const cell = typeof raw === 'string'
+        ? { v: raw, style: i === 1 ? 'helper' : 'bodySm' }
+        : raw;
+      return tableCell(row, cell, cols[i]);
+    });
+    tableCell(row, act(), cols[7]);
+  });
+
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, '1-5 dari 5', 'helper', T.muted, num());
+  frame(foot, { w: 'fill', h: 1 });
+  ['Sebelumnya', 'Berikutnya'].forEach((label, i) => {
+    const b = frame(foot, {
+      w: 1, h: 40, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: `page/${label}`
+    });
+    setP([b], { sizingH: 'hug' });
+    txt(b, label, 'label', i === 0 ? T.muted : T.text);
+  });
+
+  return content;
+}
+
+/* ========================= 58 · Mobile: Nota Dinas, Tambah */
+export function mobileNotaDinasTambah({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '58 · Mobile, Nota Dinas Tambah',
+    crumb: crumbText(['E-Surat', 'Nota Dinas', 'Tambah']), active: 'nota', mobile: true
+  });
+
+  txt(content, 'Tambah Nota Dinas', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Data Nota Dinas'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Nota Dinas', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  /* Nomor dan tanggal ditumpuk; keduanya sebelumnya sejajar di desktop. */
+  field(card, {
+    label: 'Nomor Nota Dinas', value: '100/5/XI/2026', readOnly: true, wide: true,
+    hint: 'Dibuat otomatis. Nomor urut berlanjut satu tahun.'
+  });
+  field(card, {
+    label: 'Tanggal Nota Dinas', value: '25 November 2026', required: true, wide: true,
+    hint: 'Bulan Romawi pada nomor mengikuti tanggal ini.'
+  });
+  field(card, { label: 'Perihal', placeholder: 'Ringkasan isi nota dinas', required: true, wide: true });
+  field(card, { label: 'Tujuan', placeholder: 'Bagian atau pihak penerima', required: true, wide: true });
+
+  alertBox(card, {
+    tone: 'info',
+    message: 'Nomor urut berlanjut satu tahun dan di-reset pada tahun baru. Counter terpisah dari Surat Keluar.'
+  });
+
+  const docCard = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Dokumen'
+  });
+  setP([docCard], { sizingV: 'hug' });
+  txt(docCard, 'Dokumen Nota Dinas', 'h3', T.text);
+  fileUpload(docCard, { label: 'File Nota Dinas', required: true });
+  paragraph(docCard, 'Hanya berkas PDF, maksimal 10 MB.', 'helper', T.muted, 'fill');
+
+  button(content, 'Simpan Nota Dinas', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ========================= 59 · Mobile: Nota Dinas, Detail */
+/* Pratinjau PDF tidak ditanam di 360px; memakai tombol Buka Dokumen seperti frame 46. */
+export function mobileNotaDinasDetail({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '59 · Mobile, Nota Dinas Detail',
+    crumb: crumbText(['E-Surat', 'Nota Dinas', 'Detail']), active: 'nota', mobile: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, '100/4/XI/2026', 'h1', T.text);
+  button(head, 'Ubah Metadata', { variant: 'secondary', iconName: 'pencil', width: 'fill' });
+
+  infoCard(content, 'Informasi Nota Dinas', [
+    ['Nomor Nota Dinas', '100/4/XI/2026'],
+    ['Tanggal', '24 November 2026'],
+    ['Perihal', 'Permohonan Data Dukung Evaluasi Program'],
+    ['Tujuan', 'Bagian Perencanaan'],
+    ['Status', 'Tercatat', 'ok'],
+    ['Dicatat Oleh', 'Pegawai Contoh 1']
+  ], { labelW: 108, gap: 8 });
+
+  const ket = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 4 });
+  setP([ket], { sizingV: 'hug' });
+  txt(ket, 'Keterangan', 'label', T.muted);
+  paragraph(ket, 'Data dukung diminta untuk kelengkapan evaluasi program triwulan IV.',
+    'body', T.text, 'fill');
+
+  /* Dokumen lewat tombol Buka, bukan pratinjau tertanam (UI_UX 7 untuk layar sempit). */
+  const doc = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Dokumen Nota Dinas'
+  });
+  setP([doc], { sizingV: 'hug' });
+  txt(doc, 'Dokumen Nota Dinas', 'h3', T.text);
+  hline(doc);
+  const fileRow = frame(doc, { w: 'fill', h: 44, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, stroke: T.border, radius: 4, name: 'file-row' });
+  icon(fileRow, 'file-text', 18, T.muted);
+  const meta = frame(fileRow, { w: 'fill', h: 'hug', layout: 'vertical', gap: 0 });
+  setP([meta], { sizingV: 'hug' });
+  txt(meta, 'nota-dinas-evaluasi.pdf', 'bodySm', T.text);
+  txt(meta, 'PDF · 186 KB', 'helper', T.muted);
+  button(doc, 'Buka Dokumen', { variant: 'secondary', iconName: 'maximize-2', width: 'fill' });
+
+  const masa = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Pembatalan Pencatatan'
+  });
+  setP([masa], { sizingV: 'hug' });
+  txt(masa, 'Pembatalan Pencatatan', 'h3', T.text);
+  hline(masa);
+  paragraph(masa,
+    'Nomor yang dibatalkan tetap tercatat dan tidak dapat dipakai ulang. Tidak ada penghapusan permanen.',
+    'bodySm', T.text, 'fill');
+  button(masa, 'Batalkan Nota Dinas', { variant: 'danger', iconName: 'x', width: 'fill' });
+
+  return content;
+}
+
+
 /* ==================================================== 00 · Token sheet */
 export function tokens({ x = 1520, y = 0 } = {}) {
   const card = frame(null, {
