@@ -7,6 +7,40 @@ berkas FigCraft.
 Ini **bukan** aplikasi berjalan. Tidak ada backend, database, API, maupun integrasi eksternal di
 sini. Semua tampilan digambar sebagai frame di FigCraft dengan data contoh fiktif.
 
+## Pratinjau desain
+
+Cuplikan dari kanvas `dashboard-tapem.figcraft`. Seluruh isinya memakai data contoh fiktif.
+
+**Desktop (1440px)**
+
+<p>
+<img src="assets/preview/desktop-login.png" width="420" alt="Login">
+<img src="assets/preview/desktop-dashboard.png" width="420" alt="Dashboard, Admin Utama">
+</p>
+<p>
+<img src="assets/preview/desktop-surat-masuk.png" width="420" alt="Surat Masuk, Daftar">
+<img src="assets/preview/desktop-nota-dinas.png" width="420" alt="Nota Dinas, Detail">
+</p>
+<p>
+<img src="assets/preview/desktop-pegawai.png" width="420" alt="Detail Pegawai">
+<img src="assets/preview/desktop-pengguna.png" width="420" alt="Pengguna &amp; Hak Akses, Daftar">
+</p>
+
+**Ponsel (360px)**
+
+<p>
+<img src="assets/preview/mobile-login.png" width="128" alt="Login ponsel">
+<img src="assets/preview/mobile-dashboard.png" width="128" alt="Dashboard ponsel">
+<img src="assets/preview/mobile-surat-masuk-daftar.png" width="128" alt="Surat Masuk, Daftar ponsel">
+<img src="assets/preview/mobile-filter.png" width="128" alt="Panel filter ponsel">
+<img src="assets/preview/mobile-nota-dinas-detail.png" width="128" alt="Nota Dinas, Detail ponsel">
+<img src="assets/preview/mobile-profil-saya.png" width="128" alt="Profil Saya ponsel">
+</p>
+
+Gambar di `assets/preview/` hanya cuplikan; daftar lengkapnya ada di bagian
+[Cakupan desain saat ini](#cakupan-desain-saat-ini). Untuk memperbarui, ekspor ulang frame dari
+FigCraft ke folder itu.
+
 ## Isi repositori
 
 | Berkas | Isi |
@@ -18,6 +52,7 @@ sini. Semua tampilan digambar sebagai frame di FigCraft dengan data contoh fikti
 | `design/` | Sumber kebenaran desain: skrip yang membangun seluruh frame |
 | `dashboard-tapem.figcraft` | Hasil build: berkas yang dibuka di FigCraft |
 | `assets/Logo_PALI.png` | Lambang resmi Kabupaten PALI |
+| `assets/preview/` | Cuplikan PNG beberapa frame, dipakai untuk pratinjau di README |
 | `buka-figcraft.sh` | Membuka FigCraft dengan port kontrol aktif |
 
 Bila ketiga dokumen acuan bertentangan, urutan kewenangannya: `PRD.md`, lalu `WORKFLOW.md`, lalu
@@ -83,7 +118,9 @@ modulnya, bukan menyalin gaya tabel atau tombol.
 
 ## Cakupan desain saat ini
 
-81 frame di kanvas: 71 layar (44 desktop 1440px dan 27 ponsel 360px) ditambah 10 judul blok modul.
+98 frame di kanvas: 88 frame isi (45 desktop 1440px dan 43 ponsel 360px) ditambah 10 judul blok
+modul. Dua frame isi adalah lembar rujukan (token desain dan catatan pembangunan), sisanya
+86 layar aplikasi: 43 desktop dan 43 ponsel.
 Kanvas disusun **per modul** mengikuti urutan sidebar. Setiap blok berisi judul, satu baris layar
 desktop mengikuti alur kerja, dan satu baris layar ponsel dari alur yang sama.
 
