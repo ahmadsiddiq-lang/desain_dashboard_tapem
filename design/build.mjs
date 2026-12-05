@@ -3591,6 +3591,121 @@ export function mobileFilter({ x = 0, y = 0 } = {}) {
   return content;
 }
 
+/* ========================= 48 · Mobile: Dashboard (Admin Utama) */
+/* Dashboard ponsel (UI_UX 5.2 dan 9): kartu ringkasan menjadi 2 per baris, dan dua panel
+   yang berdampingan di desktop ditumpuk menjadi satu kolom. Isi dan istilahnya sama,
+   tidak ada kartu atau panel tambahan. */
+export function mobileDashboard({ x = 0, y = 0, name = '48 · Mobile, Dashboard' } = {}) {
+  const { content } = screenShell({
+    x, y, name, crumb: 'Dashboard', active: 'dashboard', mobile: true
+  });
+
+  txt(content, 'Dashboard', 'h1', T.text);
+  txt(content, 'Data per 24 November 2026', 'helper', T.mutedOnBg);
+
+  /* Dua kolom: grid dengan track 1fr agar kedua kartu sama lebar di 328px. */
+  const stats = frame(content, {
+    w: 'fill', h: 'hug', layout: 'grid', gridColumns: 2, gridRows: 2,
+    columnTracks: ['1fr', '1fr'], gap: 12, crossGap: 12, name: 'Ringkasan'
+  });
+  setP([stats], { sizingV: 'hug' });
+  [['Surat Masuk', '128'], ['Surat Keluar', '96'], ['Disposisi', '42'], ['Pegawai', '37']]
+    .forEach(([label, value]) => statCard(stats, label, value));
+
+  /* Panel ditumpuk: di 360px dua panel berdampingan akan menyisakan 158px per panel,
+     tidak cukup untuk tabel ringkas.
+
+     Jumlah baris dibatasi supaya seluruh halaman pas dalam satu viewport 800px. Dengan
+     dua panel penuh, panel kedua akan terpotong di tengah baris dan terlihat seperti
+     cacat, padahal hanya perlu digulir. Di aplikasi sebenarnya halaman ini bergulir;
+     frame ini menampilkan susunan yang muat supaya tata letaknya terbaca utuh.
+     Hitungannya: 180 (kartu) + 12 + 258 (panel 3 baris) + 12 + 214 (panel 2 baris)
+     = 676 dari 712px ruang isi. */
+  dataPanel(content, {
+    name: 'Aktivitas terbaru',
+    width: 'fill',
+    cols: [
+      { l: 'Aktivitas', w: 200 },
+      { l: 'Waktu', w: 88 }
+    ],
+    rows: [
+      [{ v: 'Surat keluar diterbitkan', style: 'bodySm' }, { v: '15.10', style: 'helper' }],
+      [{ v: 'Disposisi dibuat', style: 'bodySm' }, { v: '14.30', style: 'helper' }],
+      [{ v: 'Status disposisi diperbarui', style: 'bodySm' }, { v: '11.20', style: 'helper' }]
+    ],
+    foot: 'Menampilkan 1-3 dari 8 data'
+  });
+
+  dataPanel(content, {
+    name: 'Ringkasan disposisi',
+    width: 'fill',
+    cols: [
+      { l: 'Perihal', w: 168 },
+      { l: 'Status', w: 80 }
+    ],
+    rows: [
+      [{ v: 'Undangan Rapat Koordinasi', style: 'bodySm' }, tag('Menunggu', 'warn')],
+      [{ v: 'Permintaan Data Kepegawaian', style: 'bodySm' }, tag('Diproses', 'info')]
+    ],
+    foot: 'Menampilkan 1-2 dari 42 data'
+  });
+
+  return content;
+}
+
+/* ============================ 49 · Mobile: Login */
+/* Login di 360px: kartu 400px tidak muat, jadi kartu memakai lebar penuh dengan
+   padding luar 16px. Isi dan aturannya tidak berubah dari UI_UX 5.1. */
+export function mobileLogin({ x = 0, y = 0, galat = false } = {}) {
+  const screen = frame(null, {
+    x, y, w: MOBILE_W, h: MOBILE_H, fill: T.bg, layout: 'vertical',
+    mainAlign: 'center', crossAlign: 'center', pad: 16, name: galat ? '49 · Mobile, Login Galat' : '49 · Mobile, Login'
+  });
+
+  const card = frame(screen, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 16, pad: 24,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Login'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const brand = frame(card, { w: 'fill', h: 40, layout: 'horizontal', gap: 12, crossAlign: 'center', name: 'Brand' });
+  logo(brand, 32);
+  const brandText = frame(brand, { w: 'fill', h: 'hug', layout: 'vertical', gap: 0 });
+  setP([brandText], { sizingV: 'hug' });
+  txt(brandText, 'Dashboard TAPEM', { fontSize: 18, fontStyle: 'Semibold', lineHeight: 24 }, T.text);
+  txt(brandText, 'Pemerintah Kabupaten PALI', 'helper', T.muted);
+
+  hline(card);
+
+  txt(card, 'Masuk', 'h1', T.text);
+  paragraph(card, 'Gunakan akun yang diberikan oleh admin.', 'helper', T.muted, 'fill');
+
+  field(card, {
+    label: 'Username atau Email',
+    value: galat ? 'pegawai.contoh1' : '',
+    placeholder: 'Masukkan username atau email', required: true, wide: true
+  });
+
+  const passWrap = frame(card, { w: 'fill', h: galat ? 92 : 72, layout: 'vertical', gap: 6, name: 'field/Kata Sandi' });
+  const passLab = frame(passWrap, { w: 'fill', h: 18, layout: 'horizontal', gap: 2, crossAlign: 'center' });
+  txt(passLab, 'Kata Sandi', 'label', T.text);
+  txt(passLab, '*', 'label', T.danFg);
+  const passBox = frame(passWrap, {
+    w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surface, stroke: galat ? T.danBorder : T.border, radius: 4, name: 'input-sandi'
+  });
+  txt(passBox, galat ? '••••••••' : '••••••••••', 'body', galat ? T.text : T.muted);
+  frame(passBox, { w: 'fill', h: 1 });
+  icon(passBox, 'eye', 16, T.muted);
+
+  if (galat) alertBox(card, { tone: 'dan', message: 'Username atau kata sandi salah.' });
+
+  /* Tombol Masuk selebar penuh: satu-satunya aksi di layar ini (UI_UX 9). */
+  button(card, 'Masuk', { width: 'fill' });
+
+  return screen;
+}
+
 /* ==================================================== 00 · Token sheet */
 export function tokens({ x = 1520, y = 0 } = {}) {
   const card = frame(null, {

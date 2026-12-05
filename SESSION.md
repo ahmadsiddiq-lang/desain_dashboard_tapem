@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile, bertahap) selesai untuk satu kelompok layar: daftar,
-drawer, form, detail, dan panel filter pada 360px. Layar mobile lain menunggu arahan.**
+Status: **Tahap 13 (versi mobile, bertahap) selesai untuk dua kelompok: pola utama (daftar,
+drawer, form, detail, filter) dan dashboard serta login. Delapan layar mobile tersedia.**
 
 ---
 
@@ -898,6 +898,9 @@ tersulit untuk layar sempit.
 | `45 · Mobile, Surat Masuk Tambah` | Form satu kolom, tombol selebar penuh |
 | `46 · Mobile, Surat Masuk Detail` | Satu kolom, dokumen lewat tombol Buka |
 | `47 · Mobile, Panel Filter` | Lembar dari bawah, rentang tanggal ditumpuk |
+| `48 · Mobile, Dashboard` | Kartu 2 per baris, dua panel ditumpuk |
+| `49 · Mobile, Login` | Kartu selebar layar, tombol Masuk selebar penuh |
+| `49 · Mobile, Login Galat` | Keadaan galat login |
 
 ### Yang berubah dibanding versi desktop
 
@@ -957,12 +960,37 @@ Catatan: cacat "teks merek bergeser 24px" tertangkap karena seluruh 44 frame des
 piksel per piksel setelah setiap perubahan. Tanpa perbandingan itu, pergeseran 24px akan lolos
 sebagai "tampak normal".
 
+
+### Kelompok ketiga: dashboard dan login
+
+| Hal | Keputusan |
+|---|---|
+| Kartu ringkasan | grid 2 kolom, 4 kartu menjadi 2 baris (UI_UX 9) |
+| Panel | ditumpuk satu kolom; dua panel berdampingan hanya menyisakan 158px per panel |
+| Jumlah baris panel | dibatasi 3 dan 2 baris agar seluruh halaman pas di 800px |
+| Login | kartu 400px tidak muat di 360px, jadi selebar layar dengan padding 16px |
+| Tombol Masuk | selebar penuh, satu-satunya aksi di layar itu |
+
+**Catatan tentang batas baris panel.** Dua panel penuh membuat panel kedua terpotong di tengah
+baris, dan di render statis itu terlihat seperti cacat. Di aplikasi sebenarnya halaman bergulir,
+tetapi frame ini sengaja disusun agar muat dalam satu viewport supaya tata letaknya terbaca utuh.
+Hitungannya dicatat di komentar fungsi: 180 + 12 + 258 + 12 + 214 = 676 dari 712px ruang isi.
+
+### Verifikasi
+
+- `verify.mjs`: 52 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: **49 layar lama identik piksel per piksel**.
+- Dashboard mobile: panel terakhir berakhir di y 778 dari 800, tidak terpotong.
+
 ### Sisa pekerjaan mobile
 
 Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
-dan filter. Layar mobile lain (dashboard per peran, modul pegawai, pengguna, disposisi, nota dinas,
-keadaan kosong dan galat) belum dibuat dan menunggu arahan sebelum dikerjakan, sesuai kesepakatan
-mengerjakan bertahap.
+dan filter. Yang belum punya versi mobile: dashboard Atasan dan Staf, modul pegawai, pengguna, disposisi,
+nota dinas, keadaan kosong dan galat, serta panel filter tiap modul selain surat masuk.
+
+Delapan layar yang ada mewakili semua pola: navigasi, daftar bergulir, form, detail, filter,
+ringkasan, dan autentikasi. Sisanya mengikuti pola yang sama, jadi dapat dikerjakan per modul
+bila diperlukan.
 
 ## 7. Langkah Berikutnya (menunggu persetujuan)
 

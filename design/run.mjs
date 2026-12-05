@@ -13,7 +13,8 @@ import {
   filterSuratMasuk, filterSuratKeluar, filterDisposisi, filterPegawai, filterPengguna,
   notaDinasDaftar, notaDinasTambah, notaDinasDetail, notaDinasBatalkan, filterNotaDinas,
   konfirmasiKeluar, dashboardAdminRole, mobileSuratMasukDaftar,
-  mobileDrawer, mobileSuratMasukTambah, mobileSuratMasukDetail, mobileFilter
+  mobileDrawer, mobileSuratMasukTambah, mobileSuratMasukDetail, mobileFilter,
+  mobileDashboard, mobileLogin
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -175,6 +176,14 @@ mobileDrawer({ x: COL_LEFT, y: yMobileDrawer });
 mobileSuratMasukTambah({ x: COL_LEFT, y: yMobileTambah });
 mobileSuratMasukDetail({ x: COL_LEFT, y: yMobileDetail });
 mobileFilter({ x: COL_LEFT, y: yMobileFilter });
+
+const yMobileDash = nextRow();
+const yMobileLogin = nextRow();
+const yMobileLoginGalat = nextRow();
+
+mobileDashboard({ x: COL_LEFT, y: yMobileDash });
+mobileLogin({ x: COL_LEFT, y: yMobileLogin });
+mobileLogin({ x: COL_LEFT, y: yMobileLoginGalat, galat: true });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });
