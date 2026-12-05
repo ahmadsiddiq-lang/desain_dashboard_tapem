@@ -12,7 +12,7 @@ import {
   keadaanTidakBerwenang, keadaanTidakDitemukan, keadaanValidasi,
   filterSuratMasuk, filterSuratKeluar, filterDisposisi, filterPegawai, filterPengguna,
   notaDinasDaftar, notaDinasTambah, notaDinasDetail, notaDinasBatalkan, filterNotaDinas,
-  konfirmasiKeluar
+  konfirmasiKeluar, dashboardAdminRole
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -44,10 +44,12 @@ const nextRow = () => {
 
 /* --- Tahap 1 dan 2: dashboard per role (PRD 6, UI_UX 5.2) --- */
 const yAdmin = nextRow();
+const yAdminRole = nextRow();
 const yAtasan = nextRow();
 const yStaf = nextRow();
 
 dashboardAdmin({ x: COL_LEFT, y: yAdmin });
+dashboardAdminRole({ x: COL_LEFT, y: yAdminRole });
 dashboardAtasan({ x: COL_LEFT, y: yAtasan });
 dashboardStaf({ x: COL_LEFT, y: yStaf });
 
@@ -181,6 +183,7 @@ note({
     'Nota Dinas: daftar, tambah, detail, batalkan, filter. Nomor 100/URUT/ROMAWI/TAHUN.',
     'Nomor Nota Dinas urut tahunan (reset tiap tahun), counter terpisah dari Surat Keluar.',
     'Konfirmasi keluar: modal sebelum sesi berakhir (FR-001, UI_UX 4.6).',
+    'Dashboard Admin: isi sama dengan Admin Utama, peran dan menu menyesuaikan PRD 3.6.',
     'Nomor Surat Keluar dialokasikan lebih dulu, dokumen dibuat di luar aplikasi (keputusan 29 November 2026).',
     'Status Surat Keluar tiga: Dialokasikan, Tercatat, Dibatalkan. Tanpa approval atasan.',
     'Kolom "Status" pada UI_UX 5.3 tidak dipakai: PRD tidak menetapkan nilai status surat.',

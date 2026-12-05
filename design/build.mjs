@@ -580,9 +580,16 @@ function crumbText(parts) {
 }
 
 /* ================================================== 01 · Dashboard Admin */
-export function dashboardAdmin({ x = 0, y = 0, konfirmasiKeluar = false, keluarDitekan = false, name = '01 · Dashboard, Admin Utama' } = {}) {
+/* Isi dashboard mengikuti UI_UX 5.2 yang menggabungkan "Admin / Admin Utama" dalam satu baris
+   tabel, jadi keduanya memakai susunan kartu dan panel yang sama. Bedanya hanya peran pada
+   topbar dan menu sidebar, bukan isinya. */
+export function dashboardAdmin({
+  x = 0, y = 0, konfirmasiKeluar = false, keluarDitekan = false,
+  name = '01 · Dashboard, Admin Utama', user = DEFAULT_USER
+} = {}) {
   const { screen, content } = screenShell({
-    x, y, name, crumb: 'Dashboard', active: 'dashboard', konfirmasiKeluar, keluarDitekan
+    x, y, name, crumb: 'Dashboard', active: 'dashboard',
+    konfirmasiKeluar, keluarDitekan, user
   });
 
   pageHead(content, 'Dashboard', 'Data per 24 November 2026');
@@ -3163,6 +3170,21 @@ export function filterPengguna({ x = 0, y = 0 } = {}) {
    Admin Utama (layar paling lengkap menunya). */
 export function konfirmasiKeluar({ x = 0, y = 0 } = {}) {
   return dashboardAdmin({ x, y, konfirmasiKeluar: true, keluarDitekan: true, name: '41 · Konfirmasi Keluar' });
+}
+
+/* ========================================== 42 · Dashboard, Admin */
+/* Peran Admin (PRD 3.2 dan matriks 3.6). Isinya sama dengan Admin Utama karena UI_UX 5.2
+   tidak membedakannya, tetapi dua hal berbeda:
+   1. Peran pada topbar adalah Admin, bukan Admin Utama.
+   2. Menu Pengguna & Hak Akses TETAP tampil, karena Admin berhak "mengelola pengguna
+      sesuai permission". Yang tidak boleh adalah mengatur role dan permission, dan itu
+      urusan layar atur role, bukan urusan tampil atau tidaknya menu. */
+export function dashboardAdminRole({ x = 0, y = 0 } = {}) {
+  return dashboardAdmin({
+    x, y,
+    name: '42 · Dashboard, Admin',
+    user: { name: 'Pegawai Contoh 10', role: 'Admin' }
+  });
 }
 
 /* ==================================================== 00 · Token sheet */

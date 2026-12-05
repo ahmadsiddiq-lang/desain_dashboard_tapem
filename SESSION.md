@@ -8,7 +8,7 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 11 (Konfirmasi keluar) selesai 30 November 2026.
+Status: **Tahap 12 (Dashboard peran Admin) selesai 1 Desember 2026.
 Berikutnya versi mobile (UI_UX bagian 9).**
 
 ---
@@ -178,6 +178,7 @@ yang ditulis ulang di setiap panggilan.
 | `30 · Keadaan Validasi Gagal` | x 0, y 31860 | 1440 × 900 | Ringkasan galat + fokus field |
 | `28 · Keadaan Tidak Berwenang` | x 0, y 33040 | 1440 × 900 | Halaman Staf membuka halaman terlarang |
 | `29 · Keadaan Tidak Ditemukan` | x 0, y 34220 | 1440 × 900 | Data tidak ditemukan |
+| `42 · Dashboard, Admin` | x 0, y 1180 | 1440 × 900 | Dashboard peran Admin |
 | `31 · Filter, Surat Masuk` | x 0, y 35400 | 1440 × 900 | Panel filter terbuka |
 | `32 · Filter, Surat Keluar` | x 0, y 36580 | 1440 × 900 | Panel filter terbuka |
 | `33 · Filter, Disposisi` | x 0, y 37760 | 1440 × 900 | Panel filter terbuka |
@@ -854,6 +855,35 @@ Pemeriksaan ulang seluruh proyek sebelum melanjutkan. Yang diperiksa dan hasilny
   Staf. PRD 3.6 memberi Admin hak "Mengelola pengguna sesuai permission", jadi untuk peran ini
   perlu keputusan apakah menu Pengguna & Hak Akses ditampilkan.
 - **WORKFLOW D3 (konfigurasi sistem)** tetap tertahan karena daftar konfigurasi belum dirinci PRD.
+
+## 6o. Dashboard Peran Admin (Tahap 12, 1 Desember 2026)
+
+Audit sebelumnya menemukan bahwa PRD mengenal **empat aktor** (Admin Utama, Admin, Atasan, Staf)
+tetapi desain baru punya tiga dashboard. Dashboard peran Admin kini ditambahkan.
+
+| Frame | Isi |
+|---|---|
+| `42 · Dashboard, Admin` | Susunan kartu dan panel sama dengan Admin Utama, peran topbar `Admin` |
+
+### Keputusan
+
+- **Isi dashboard sengaja identik dengan Admin Utama.** UI_UX 5.2 menaruh "Admin / Admin Utama"
+  dalam satu baris tabel, jadi keduanya memakai kartu Surat masuk, Surat keluar, Disposisi,
+  Pegawai dan panel Aktivitas terbaru serta Ringkasan disposisi. Membuat isi berbeda akan
+  mengarang aturan yang tidak ada di PRD.
+- **Menu Pengguna & Hak Akses tetap tampil untuk Admin.** Dasarnya PRD 3.6: baris "Mengelola
+  pengguna" untuk Admin berbunyi "Sesuai permission", bukan "Tidak". Yang tidak boleh adalah
+  "Mengelola role dan permission", dan itu dibatasi di layar atur role, bukan dengan
+  menyembunyikan menu. Ini juga sesuai UI_UX 10.3: kondisi tampil diambil dari permission,
+  bukan dari nama role yang ditulis keras.
+- **Tidak ada komponen baru.** `dashboardAdmin()` diberi parameter `user`, dan
+  `dashboardAdminRole()` hanya memanggilnya dengan peran Admin.
+
+### Verifikasi
+
+- `verify.mjs`: 44 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Regresi: frame 01, 02, 03, 36, dan 41 identik piksel per piksel dengan build sebelumnya.
+- Peran pada topbar terbaca `Admin`, dan menu Pengguna & Hak Akses terlihat di sidebar.
 
 ## 7. Langkah Berikutnya (menunggu persetujuan)
 

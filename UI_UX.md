@@ -367,6 +367,19 @@ Isi per role (persis PRD):
 
 Data hanya sesuai hak akses pengguna. Grafik **tidak** termasuk MVP; jika ingin ditambahkan, minta persetujuan.
 
+**Admin dan Admin Utama memakai susunan dashboard yang sama** (satu baris tabel di atas), karena
+yang membedakan keduanya adalah kewenangan, bukan isi ringkasan. Perbedaannya dua:
+
+| Hal | Admin Utama | Admin |
+|---|---|---|
+| Peran pada topbar | `Admin Utama` | `Admin` |
+| Menu Pengguna & Hak Akses | tampil | **tampil juga** |
+
+Menu Pengguna & Hak Akses tetap tampil untuk Admin karena Admin berhak "mengelola pengguna sesuai
+permission" (PRD 3.6). Yang tidak boleh dilakukan Admin adalah **mengatur role dan permission**, dan
+itu diatur pada layar atur role, bukan dengan menyembunyikan menunya. Tombol yang tidak berhak tetap
+tidak ditampilkan di layar itu (UI_UX 10.5).
+
 ### 5.3 Surat Masuk
 
 **Daftar** (`Surat Masuk`)
