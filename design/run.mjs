@@ -20,7 +20,13 @@ import {
   mobileNotaDinasDaftar, mobileNotaDinasTambah, mobileNotaDinasDetail,
   mobilePegawaiDaftar, mobilePegawaiDetail, mobilePegawaiTambah,
   mobileDisposisiDaftar, mobileDisposisiBerikan, mobileDisposisiDetail,
-  mobilePenggunaDaftar, mobilePenggunaAturRole, mobilePenggunaUbahRole
+  mobilePenggunaDaftar, mobilePenggunaAturRole, mobilePenggunaUbahRole,
+  mobileKonfirmasiKeluar, mobileSuratKeluarBatalkan, mobileNotaDinasBatalkan,
+  mobileKeadaanKosong, mobileKeadaanKosongFilter, mobileKeadaanMemuat,
+  mobileKeadaanGagal, mobileKeadaanValidasi, mobileKeadaanTidakBerwenang,
+  mobileKeadaanTidakDitemukan, mobileFilterSuratKeluar, mobileFilterDisposisi,
+  mobileFilterNotaDinas, mobileFilterPegawai, mobileFilterPengguna,
+  profilSaya, mobileProfilSaya
 } from './build.mjs';
 
 /* ============================================================ tata letak kanvas
@@ -84,7 +90,23 @@ const MOBILE_HEIGHTS = {
   '65 · Mobile, Disposisi Detail': 1210,
   '66 · Mobile, Pengguna Daftar': 800,
   '67 · Mobile, Pengguna Atur Role': 1453,
-  '68 · Mobile, Pengguna Konfirmasi Role': 800
+  '68 · Mobile, Pengguna Konfirmasi Role': 800,
+  '69 · Mobile, Konfirmasi Keluar': 867,
+  '70 · Mobile, Surat Keluar Batalkan Nomor': 800,
+  '71 · Mobile, Nota Dinas Batalkan': 800,
+  '72 · Mobile, Keadaan Kosong': 800,
+  '73 · Mobile, Keadaan Kosong Filter Aktif': 800,
+  '74 · Mobile, Keadaan Memuat': 800,
+  '75 · Mobile, Keadaan Gagal': 800,
+  '76 · Mobile, Keadaan Validasi Gagal': 1239,
+  '77 · Mobile, Keadaan Tidak Berwenang': 800,
+  '78 · Mobile, Keadaan Tidak Ditemukan': 800,
+  '79 · Mobile, Filter Surat Keluar': 800,
+  '80 · Mobile, Filter Disposisi': 800,
+  '81 · Mobile, Filter Nota Dinas': 800,
+  '82 · Mobile, Filter Pegawai': 800,
+  '83 · Mobile, Filter Pengguna': 800,
+  '85 · Mobile, Profil Saya': 1079
 };
 const MOBILE_FALLBACK_H = 1000;
 const TOKEN_H = { '00 · Token Desain': 1166, 'Catatan pembangunan, Tahap 1 sampai 10': 800 };
@@ -149,7 +171,8 @@ band({
   ],
   mobile: [
     M('49 · Mobile, Login', p => mobileLogin(p)),
-    M('49 · Mobile, Login Galat', p => mobileLogin({ ...p, galat: true }))
+    M('49 · Mobile, Login Galat', p => mobileLogin({ ...p, galat: true })),
+    M('69 · Mobile, Konfirmasi Keluar', p => mobileKonfirmasiKeluar(p))
   ]
 });
 
@@ -207,7 +230,9 @@ band({
     M('53 · Mobile, Surat Keluar Buat Nomor', p => mobileSuratKeluarBuatNomor(p)),
     M('54 · Mobile, Surat Keluar Nomor Dialokasikan', p => mobileSuratKeluarNomor(p)),
     M('55 · Mobile, Surat Keluar Lengkapi', p => mobileSuratKeluarLengkapi(p)),
-    M('56 · Mobile, Surat Keluar Detail', p => mobileSuratKeluarDetail(p))
+    M('56 · Mobile, Surat Keluar Detail', p => mobileSuratKeluarDetail(p)),
+    M('70 · Mobile, Surat Keluar Batalkan Nomor', p => mobileSuratKeluarBatalkan(p)),
+    M('79 · Mobile, Filter Surat Keluar', p => mobileFilterSuratKeluar(p))
   ]
 });
 
@@ -225,7 +250,9 @@ band({
   mobile: [
     M('57 · Mobile, Nota Dinas Daftar', p => mobileNotaDinasDaftar(p)),
     M('58 · Mobile, Nota Dinas Tambah', p => mobileNotaDinasTambah(p)),
-    M('59 · Mobile, Nota Dinas Detail', p => mobileNotaDinasDetail(p))
+    M('59 · Mobile, Nota Dinas Detail', p => mobileNotaDinasDetail(p)),
+    M('71 · Mobile, Nota Dinas Batalkan', p => mobileNotaDinasBatalkan(p)),
+    M('81 · Mobile, Filter Nota Dinas', p => mobileFilterNotaDinas(p))
   ]
 });
 
@@ -242,7 +269,8 @@ band({
   mobile: [
     M('63 · Mobile, Disposisi Daftar', p => mobileDisposisiDaftar(p)),
     M('64 · Mobile, Disposisi Berikan', p => mobileDisposisiBerikan(p)),
-    M('65 · Mobile, Disposisi Detail', p => mobileDisposisiDetail(p))
+    M('65 · Mobile, Disposisi Detail', p => mobileDisposisiDetail(p)),
+    M('80 · Mobile, Filter Disposisi', p => mobileFilterDisposisi(p))
   ]
 });
 
@@ -254,12 +282,15 @@ band({
     D(p => pegawaiDaftar(p), '07 · Daftar Pegawai'),
     D(p => pegawaiDetail(p), '08 · Detail Pegawai'),
     D(p => pegawaiTambah(p), '09 · Tambah Pegawai'),
-    D(p => filterPegawai(p), '34 · Filter, Pegawai')
+    D(p => filterPegawai(p), '34 · Filter, Pegawai'),
+    D(p => profilSaya(p), '84 · Profil Saya')
   ],
   mobile: [
     M('60 · Mobile, Daftar Pegawai', p => mobilePegawaiDaftar(p)),
     M('61 · Mobile, Detail Pegawai', p => mobilePegawaiDetail(p)),
-    M('62 · Mobile, Tambah Pegawai', p => mobilePegawaiTambah(p))
+    M('62 · Mobile, Tambah Pegawai', p => mobilePegawaiTambah(p)),
+    M('82 · Mobile, Filter Pegawai', p => mobileFilterPegawai(p)),
+    M('85 · Mobile, Profil Saya', p => mobileProfilSaya(p))
   ]
 });
 
@@ -276,7 +307,8 @@ band({
   mobile: [
     M('66 · Mobile, Pengguna Daftar', p => mobilePenggunaDaftar(p)),
     M('67 · Mobile, Pengguna Atur Role', p => mobilePenggunaAturRole(p)),
-    M('68 · Mobile, Pengguna Konfirmasi Role', p => mobilePenggunaUbahRole(p))
+    M('68 · Mobile, Pengguna Konfirmasi Role', p => mobilePenggunaUbahRole(p)),
+    M('83 · Mobile, Filter Pengguna', p => mobileFilterPengguna(p))
   ]
 });
 
@@ -292,6 +324,15 @@ band({
     D(p => keadaanValidasi(p), '30 · Keadaan Validasi Gagal'),
     D(p => keadaanTidakBerwenang(p), '28 · Keadaan Tidak Berwenang'),
     D(p => keadaanTidakDitemukan(p), '29 · Keadaan Tidak Ditemukan')
+  ],
+  mobile: [
+    M('72 · Mobile, Keadaan Kosong', p => mobileKeadaanKosong(p)),
+    M('73 · Mobile, Keadaan Kosong Filter Aktif', p => mobileKeadaanKosongFilter(p)),
+    M('74 · Mobile, Keadaan Memuat', p => mobileKeadaanMemuat(p)),
+    M('75 · Mobile, Keadaan Gagal', p => mobileKeadaanGagal(p)),
+    M('76 · Mobile, Keadaan Validasi Gagal', p => mobileKeadaanValidasi(p)),
+    M('77 · Mobile, Keadaan Tidak Berwenang', p => mobileKeadaanTidakBerwenang(p)),
+    M('78 · Mobile, Keadaan Tidak Ditemukan', p => mobileKeadaanTidakDitemukan(p))
   ]
 });
 

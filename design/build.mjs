@@ -619,24 +619,35 @@ function screenShell({
     drawerMobile(screen, active, user, pengguna);
   }
   if (konfirmasiKeluar) {
-    modalKeluar({ screen, user });
+    modalKeluar({ screen, user, mobile });
   }
 
   return { screen, content };
 }
 
 /* Modal konfirmasi keluarnya sendiri. Tombol aksi spesifik "Keluar", bukan "Ya", dan
-   aksinya berupa keluar dari sesi, jadi memakai varian bahaya (UI_UX 4.1 dan 4.6). */
-function modalKeluar({ screen, user }) {
+   aksinya berupa keluar dari sesi, jadi memakai varian bahaya (UI_UX 4.1 dan 4.6).
+
+   Di 360px modal 480px tidak muat: lebarnya selebar layar dikurangi 24px dan tombol
+   ditumpuk selebar penuh, sama seperti modal mobile lain (frame 68). */
+function modalKeluar({ screen, user, mobile = false }) {
   /* Halaman asli dibiarkan utuh di belakang: itulah yang terlihat pengguna saat menekan
      Keluar. Lapisan gelap dan modal cukup ditumpuk di atasnya. */
-  const overlay = modalOverlay(screen);
+  const overlay = mobile
+    ? frame(screen, { w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay' })
+    : modalOverlay(screen);
 
-  const modal = frame(overlay, {
-    w: 480, h: 'hug', x: 480, y: 260, absolute: true,
-    layout: 'vertical', gap: 16, pad: 24, fill: T.surface, stroke: T.border, radius: 4,
-    name: 'Modal/Keluar'
-  });
+  const modal = frame(overlay, mobile
+    ? {
+      w: MOBILE_W - 24, h: 'hug', x: 12, y: 160, absolute: true,
+      layout: 'vertical', gap: 16, pad: 20, fill: T.surface, stroke: T.border, radius: 4,
+      shadow: SHADOW_MODAL, name: 'Modal/Keluar'
+    }
+    : {
+      w: 480, h: 'hug', x: 480, y: 260, absolute: true,
+      layout: 'vertical', gap: 16, pad: 24, fill: T.surface, stroke: T.border, radius: 4,
+      name: 'Modal/Keluar'
+    });
   setP([modal], { sizingV: 'hug' });
 
   txt(modal, 'Keluar dari Dashboard TAPEM', 'h2', T.text);
@@ -654,9 +665,15 @@ function modalKeluar({ screen, user }) {
     message: 'Aktivitas keluar dicatat pada audit log (PRD 11).'
   });
 
-  const actions = frame(modal, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, mainAlign: 'max', name: 'ModalActions' });
-  button(actions, 'Tetap Masuk', { variant: 'secondary' });
-  button(actions, 'Keluar', { variant: 'danger' });
+  /* Mobile: tombol ditumpuk selebar penuh. Desktop: sejajar rata kanan. */
+  if (mobile) {
+    button(modal, 'Keluar', { variant: 'danger', width: 'fill' });
+    button(modal, 'Tetap Masuk', { variant: 'secondary', width: 'fill' });
+  } else {
+    const actions = frame(modal, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, mainAlign: 'max', name: 'ModalActions' });
+    button(actions, 'Tetap Masuk', { variant: 'secondary' });
+    button(actions, 'Keluar', { variant: 'danger' });
+  }
   return modal;
 }
 
@@ -3559,34 +3576,38 @@ export function mobileSuratMasukDetail({ x = 0, y = 0 } = {}) {
 }
 
 /* ========================= 47 · Mobile: panel filter */
-/* Di 360px popover 360px tidak bisa "menempel di kanan" tombol Filter; seluruh lebar
-   layar sudah dipakai. Bentuknya menjadi lembar dari bawah (bottom sheet) setinggi
-   isinya, dengan overlay 40% di belakang. Aksi tetap [Atur Ulang] [Terapkan]. */
-export function mobileFilter({ x = 0, y = 0 } = {}) {
-  const { screen, content } = screenShell({
-    x, y, name: '47 · Mobile, Panel Filter',
-    crumb: crumbText(['E-Surat', 'Surat Masuk']), active: 'masuk', mobile: true
+/* Isi lembar filter mobile: satu kolom. Rentang tanggal ditumpuk (dua field sejajar
+   berdesakan di 328px); field lain memakai selectField yang sama dengan desktop. */
+function filterSheetBody(body, fields) {
+  fields.forEach(f => {
+    if (f.kind === 'range') {
+      txt(body, f.label, 'label', T.text);
+      f.items.forEach(([label, value]) => {
+        const wrap = frame(body, { w: 'fill', h: 60, layout: 'vertical', gap: 4 });
+        txt(wrap, label, 'helper', T.muted);
+        const box = frame(wrap, {
+          w: 'fill', h: 36, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+          fill: T.surface, stroke: T.border, radius: 4, name: 'input'
+        });
+        txt(box, value, 'body', T.text, num());
+      });
+    } else {
+      selectField(body, { label: f.label, value: f.value });
+    }
   });
+}
 
-  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
-  setP([head], { sizingV: 'hug' });
-  txt(head, 'Surat Masuk', 'h1', T.text);
-  button(head, 'Tambah Surat Masuk', { iconName: 'plus', width: 'fill' });
-
-  const card = frame(content, {
-    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
-    radius: 4, clip: true, name: 'Daftar Surat Masuk'
-  });
-  frame(card, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
-  frame(card, { w: 'fill', h: 'fill' });
-
+/* Lembar filter (bottom sheet) untuk daftar ponsel mana pun. Di 360px popover tidak bisa
+   "menempel di kanan" tombol Filter; seluruh lebar layar sudah dipakai, jadi bentuknya
+   lembar dari bawah selebar layar dengan overlay 40% di belakang. Aksi tetap
+   [Atur Ulang] [Terapkan]. Dipakai frame 47 dan filter per modul (79-83). */
+export function mobileFilterSheet(screen, { fields, top = 400 }) {
   const overlay = frame(screen, {
     w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay'
   });
 
-  /* Lembar 360 x 400 menempel di dasar layar, sudut atas 4px saja. */
   const sheet = frame(overlay, {
-    w: MOBILE_W, h: 'hug', x: 0, y: 400, absolute: true,
+    w: MOBILE_W, h: 'hug', x: 0, y: top, absolute: true,
     layout: 'vertical', gap: 0, fill: T.surface, radius: 4,
     shadow: SHADOW_MODAL, name: 'Panel Filter'
   });
@@ -3603,37 +3624,103 @@ export function mobileFilter({ x = 0, y = 0 } = {}) {
 
   const body = frame(sheet, { w: 'fill', h: 'hug', layout: 'vertical', gap: 16, pad: 16, name: 'isi-filter' });
   setP([body], { sizingV: 'hug' });
+  filterSheetBody(body, fields);
 
-  /* Rentang tanggal ditumpuk, bukan sejajar: di 328px dua field tanggal berdesakan. */
-  txt(body, 'Rentang Tanggal', 'label', T.text);
-  [['Dari', '01 November 2026'], ['Sampai', '30 November 2026']].forEach(([label, value]) => {
-    const wrap = frame(body, { w: 'fill', h: 60, layout: 'vertical', gap: 4 });
-    txt(wrap, label, 'helper', T.muted);
-    const box = frame(wrap, {
-      w: 'fill', h: 36, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
-      fill: T.surface, stroke: T.border, radius: 4, name: 'input'
-    });
-    txt(box, value, 'body', T.text, num());
-  });
-  selectField(body, { label: 'Asal Surat', value: 'Semua instansi' });
-  selectField(body, { label: 'Status Disposisi', value: 'Semua status' });
-
-  /* Tombol di dasar lembar, dua-duanya selebar separuh agar memenuhi area sentuh. */
   const foot = frame(sheet, { w: 'fill', h: 72, layout: 'horizontal', gap: 8, pad: [0, 16, 0, 16], crossAlign: 'center', name: 'panel-foot' });
   setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
   button(foot, 'Atur Ulang', { variant: 'secondary', width: 'fill' });
   button(foot, 'Terapkan', { width: 'fill' });
 
+  return sheet;
+}
+
+/* Latar daftar yang dikosongkan di belakang lembar filter: judul, aksi utama, kartu
+   daftar tanpa isi. Sama dengan pola frame 47 supaya filter tidak terlihat sebagai
+   halaman kosong. */
+function mobileFilterBackdrop(content, title, actionLabel) {
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, title, 'h1', T.text);
+  button(head, actionLabel, { iconName: 'plus', width: 'fill' });
+
+  const card = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: `Daftar ${title}`
+  });
+  frame(card, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  frame(card, { w: 'fill', h: 'fill' });
+}
+
+export function mobileFilter({ x = 0, y = 0 } = {}) {
+  const { screen, content } = screenShell({
+    x, y, name: '47 · Mobile, Panel Filter',
+    crumb: crumbText(['E-Surat', 'Surat Masuk']), active: 'masuk', mobile: true
+  });
+
+  mobileFilterBackdrop(content, 'Surat Masuk', 'Tambah Surat Masuk');
+  mobileFilterSheet(screen, { fields: FILTER_FIELDS.masuk });
+
   return content;
+}
+
+/* Filter per modul di 360px: alur yang sama dengan desktop (frame 32-35, 40), hanya
+   daftar di belakangnya yang berganti modul. Isi field diambil dari FILTER_FIELDS,
+   sumber yang sama dengan panel filter desktop, jadi tidak ada dua daftar field. */
+function mobileFilterFor({ x = 0, y = 0, name, crumb, active, title, actionLabel, fields }) {
+  const { screen, content } = screenShell({ x, y, name, crumb: crumbText(crumb), active, mobile: true });
+  mobileFilterBackdrop(content, title, actionLabel);
+  mobileFilterSheet(screen, { fields });
+  return content;
+}
+
+export function mobileFilterSuratKeluar({ x = 0, y = 0 } = {}) {
+  return mobileFilterFor({
+    x, y, name: '79 · Mobile, Filter Surat Keluar',
+    crumb: ['E-Surat', 'Surat Keluar'], active: 'keluar',
+    title: 'Surat Keluar', actionLabel: 'Buat Nomor Surat', fields: FILTER_FIELDS.keluar
+  });
+}
+
+export function mobileFilterDisposisi({ x = 0, y = 0 } = {}) {
+  return mobileFilterFor({
+    x, y, name: '80 · Mobile, Filter Disposisi',
+    crumb: ['E-Surat', 'Disposisi'], active: 'disposisi',
+    title: 'Disposisi', actionLabel: 'Tambah Disposisi', fields: FILTER_FIELDS.disposisi
+  });
+}
+
+export function mobileFilterNotaDinas({ x = 0, y = 0 } = {}) {
+  return mobileFilterFor({
+    x, y, name: '81 · Mobile, Filter Nota Dinas',
+    crumb: ['E-Surat', 'Nota Dinas'], active: 'nota',
+    title: 'Nota Dinas', actionLabel: 'Tambah Nota Dinas', fields: FILTER_FIELDS.nota
+  });
+}
+
+export function mobileFilterPegawai({ x = 0, y = 0 } = {}) {
+  return mobileFilterFor({
+    x, y, name: '82 · Mobile, Filter Pegawai',
+    crumb: ['Daftar Pegawai'], active: 'pegawai',
+    title: 'Daftar Pegawai', actionLabel: 'Tambah Pegawai', fields: FILTER_FIELDS.pegawai
+  });
+}
+
+export function mobileFilterPengguna({ x = 0, y = 0 } = {}) {
+  return mobileFilterFor({
+    x, y, name: '83 · Mobile, Filter Pengguna',
+    crumb: ['Pengguna & Hak Akses'], active: 'pengguna',
+    title: 'Pengguna & Hak Akses', actionLabel: 'Tambah Pengguna', fields: FILTER_FIELDS.pengguna
+  });
 }
 
 /* ========================= 48 · Mobile: Dashboard (Admin Utama) */
 /* Dashboard ponsel (UI_UX 5.2 dan 9): kartu ringkasan menjadi 2 per baris, dan dua panel
    yang berdampingan di desktop ditumpuk menjadi satu kolom. Isi dan istilahnya sama,
    tidak ada kartu atau panel tambahan. */
-export function mobileDashboard({ x = 0, y = 0, name = '48 · Mobile, Dashboard' } = {}) {
+export function mobileDashboard({ x = 0, y = 0, name = '48 · Mobile, Dashboard', konfirmasiKeluar = false, keluarDitekan = false } = {}) {
   const { content } = screenShell({
-    x, y, name, crumb: 'Dashboard', active: 'dashboard', mobile: true
+    x, y, name, crumb: 'Dashboard', active: 'dashboard', mobile: true,
+    konfirmasiKeluar, keluarDitekan
   });
 
   txt(content, 'Dashboard', 'h1', T.text);
@@ -4558,6 +4645,116 @@ export function mobilePegawaiDetail({ x = 0, y = 0 } = {}) {
   return content;
 }
 
+/* ============================ 84 · Profil Saya (UI_UX 5.7) */
+/* Tampilan seperti detail pegawai, tetapi untuk akun yang sedang masuk dan hanya baca.
+   Tidak ada tombol "Ubah Data": pengubahan data sendiri, bila diizinkan, lewat
+   permission; kartu-kartunya sama persis agar tidak ada komponen baru. */
+export function profilSaya({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '84 · Profil Saya',
+    crumb: 'Profil Saya', active: null,
+    user: { name: 'Pegawai Contoh 3', role: 'Staf' }
+  });
+
+  pageHead(content, 'Profil Saya');
+
+  infoCard(content, 'Identitas Pegawai', [
+    ['Nama Lengkap', 'Pegawai Contoh 3'],
+    ['NIP', '199003 202101 1 003'],
+    ['Tempat Lahir', 'Kota Contoh'],
+    ['Tanggal Lahir', '12 Maret 1990'],
+    ['Jenis Kelamin', 'Laki-laki']
+  ], { valueW: 320 });
+
+  const body = frame(content, { w: 'fill', h: 'fill', layout: 'horizontal', gap: 16, name: 'DetailGrid' });
+  const colA = frame(body, { w: 'fill', h: 'hug', layout: 'vertical', gap: 16, name: 'Kolom Kiri' });
+  const colB = frame(body, { w: 'fill', h: 'hug', layout: 'vertical', gap: 16, name: 'Kolom Kanan' });
+  setP([colA], { sizingV: 'hug' });
+  setP([colB], { sizingV: 'hug' });
+
+  infoCard(colA, 'Informasi Kontak', [
+    ['Nomor Telepon', '0812-0000-0003'],
+    ['Nomor WhatsApp', '0812-0000-0003'],
+    ['Email', 'pegawai.contoh3@contoh.go.id']
+  ], { valueW: 260 });
+
+  infoCard(colB, 'Informasi Kepegawaian', [
+    ['Jabatan', 'Analis Kepegawaian'],
+    ['Pangkat', 'Penata Muda'],
+    ['Golongan', 'III/a'],
+    ['Unit Kerja', 'Sekretariat'],
+    ['Status Kepegawaian', 'Tetap']
+  ], { valueW: 260 });
+
+  infoCard(content, 'Informasi Akun', [
+    ['Username', 'pegawai.contoh3'],
+    ['Role', 'Staf'],
+    ['Status Akun', 'Aktif', 'ok']
+  ], { valueW: 320 });
+
+  const note = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 4, pad: [12, 16, 12, 16],
+    fill: T.infoBg, radius: 4, name: 'alert/info'
+  });
+  setP([note], { sizingV: 'hug' });
+  rect(note, { w: 3, h: 'fill', fill: T.infoBorder, x: 0, y: 0, absolute: true, name: 'alert-bar' });
+  paragraph(note, 'Profil ini hanya baca. Perubahan data pegawai dilakukan oleh yang berhak pada layar Daftar Pegawai.',
+    'body', T.infoFg, 'fill');
+
+  return content;
+}
+
+/* ---- 85 · Mobile: Profil Saya */
+export function mobileProfilSaya({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '85 · Mobile, Profil Saya',
+    crumb: 'Profil Saya', active: null, mobile: true,
+    user: { name: 'Pegawai Contoh 3', role: 'Staf' }
+  });
+
+  txt(content, 'Profil Saya', 'h1', T.text);
+
+  const detail = { labelW: 108, gap: 8 };
+  infoCard(content, 'Identitas Pegawai', [
+    ['Nama Lengkap', 'Pegawai Contoh 3'],
+    ['NIP', '199003 202101 1 003'],
+    ['Tempat Lahir', 'Kota Contoh'],
+    ['Tanggal Lahir', '12 Maret 1990'],
+    ['Jenis Kelamin', 'Laki-laki']
+  ], detail);
+
+  infoCard(content, 'Informasi Kepegawaian', [
+    ['Jabatan', 'Analis Kepegawaian'],
+    ['Pangkat', 'Penata Muda'],
+    ['Golongan', 'III/a'],
+    ['Unit Kerja', 'Sekretariat'],
+    ['Status Kepegawaian', 'Tetap']
+  ], detail);
+
+  infoCard(content, 'Informasi Kontak', [
+    ['Nomor Telepon', '0812-0000-0003'],
+    ['Nomor WhatsApp', '0812-0000-0003'],
+    ['Email', 'pegawai.contoh3@contoh.go.id']
+  ], detail);
+
+  infoCard(content, 'Informasi Akun', [
+    ['Username', 'pegawai.contoh3'],
+    ['Role', 'Staf'],
+    ['Status Akun', 'Aktif', 'ok']
+  ], detail);
+
+  const note = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 4, pad: [12, 16, 12, 16],
+    fill: T.infoBg, radius: 4, name: 'alert/info'
+  });
+  setP([note], { sizingV: 'hug' });
+  rect(note, { w: 3, h: 'fill', fill: T.infoBorder, x: 0, y: 0, absolute: true, name: 'alert-bar' });
+  paragraph(note, 'Profil ini hanya baca. Perubahan data pegawai dilakukan oleh yang berhak pada layar Daftar Pegawai.',
+    'body', T.infoFg, 'fill');
+
+  return content;
+}
+
 /* ========================== 62 · Mobile: Tambah Pegawai */
 /* Form satu kolom. Kotak Hubungan Akun (PRD 5.2.D) tetap ada dengan tiga pilihan,
    ditumpuk vertikal karena tiga pilihan sejajar tidak muat di 328px. */
@@ -5080,6 +5277,330 @@ export function mobilePenggunaUbahRole({ x = 0, y = 0 } = {}) {
   /* Dua tombol ditumpuk: sejajar, "Ubah Role" akan menyempit di bawah 160px. */
   button(modal, 'Ubah Role', { width: 'fill' });
   button(modal, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+
+/* ====================== 69-78 · Mobile: modal dan keadaan antarmuka */
+/* Layar ponsel untuk alur yang tadinya hanya digambar di desktop. Semua memakai
+   komponen yang sudah ada: bilah atas ponsel (screenShell mobile), kartu tabel
+   bergulir mendatar (pola frame 43), dan modal selebar layar dikurangi 24px dengan
+   tombol ditumpuk (pola frame 68). Tidak ada gaya baru. */
+
+/* ---- 69 · Mobile: Konfirmasi Keluar */
+export function mobileKonfirmasiKeluar({ x = 0, y = 0 } = {}) {
+  return mobileDashboard({
+    x, y, name: '69 · Mobile, Konfirmasi Keluar', konfirmasiKeluar: true, keluarDitekan: true
+  });
+}
+
+/* ---- 70 · Mobile: Surat Keluar, Batalkan Nomor */
+export function mobileSuratKeluarBatalkan({ x = 0, y = 0 } = {}) {
+  const { screen, content } = screenShell({
+    x, y, name: '70 · Mobile, Surat Keluar Batalkan Nomor',
+    crumb: crumbText(['E-Surat', 'Surat Keluar', 'Detail']), active: 'keluar', mobile: true
+  });
+
+  txt(content, '100/4/11/2026', 'h1', T.text);
+
+  /* Latar diringkas, bukan diulang penuh: modal harus terbaca sebagai lapisan. */
+  const bg = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Halaman'
+  });
+  txt(bg, 'Informasi Surat Keluar', 'h3', T.text);
+  hline(bg);
+  paragraph(bg, 'Status saat ini Dialokasikan. Nomor diambil 24 November 2026.',
+    'bodySm', T.muted, 'fill');
+
+  const overlay = frame(screen, {
+    w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay'
+  });
+
+  const modal = frame(overlay, {
+    w: MOBILE_W - 24, h: 'hug', x: 12, y: 150, absolute: true,
+    layout: 'vertical', gap: 16, pad: 20, fill: T.surface, stroke: T.border, radius: 4,
+    shadow: SHADOW_MODAL, name: 'Modal/Batalkan Nomor'
+  });
+  setP([modal], { sizingV: 'hug' });
+
+  txt(modal, 'Batalkan Nomor Surat', 'h2', T.text);
+  paragraph(modal,
+    'Nomor 100/4/11/2026 akan ditandai Dibatalkan. Nomor tetap tercatat pada riwayat dan tidak dapat dialokasikan ulang.',
+    'body', T.text, 'fill');
+  textArea(modal, {
+    label: 'Alasan Pembatalan', required: true, rows: 3,
+    placeholder: 'Contoh: tanggal surat salah, surat tidak jadi diterbitkan'
+  });
+  alertBox(modal, {
+    tone: 'dan',
+    message: 'Waktu dan pengguna yang membatalkan akan tercatat pada audit log.'
+  });
+
+  /* Dua tombol ditumpuk: sejajar, "Batalkan Nomor" akan menyempit di bawah 160px. */
+  button(modal, 'Batalkan Nomor', { variant: 'danger', width: 'fill' });
+  button(modal, 'Tidak Jadi', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ---- 71 · Mobile: Nota Dinas, Batalkan */
+export function mobileNotaDinasBatalkan({ x = 0, y = 0 } = {}) {
+  const { screen, content } = screenShell({
+    x, y, name: '71 · Mobile, Nota Dinas Batalkan',
+    crumb: crumbText(['E-Surat', 'Nota Dinas', 'Detail']), active: 'nota', mobile: true
+  });
+
+  txt(content, '100/4/XI/2026', 'h1', T.text);
+
+  const bg = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Halaman'
+  });
+  txt(bg, 'Informasi Nota Dinas', 'h3', T.text);
+  hline(bg);
+  paragraph(bg, 'Status saat ini Tercatat. Nomor urut tahunan, counter terpisah dari Surat Keluar.',
+    'bodySm', T.muted, 'fill');
+
+  const overlay = frame(screen, {
+    w: MOBILE_W, h: MOBILE_H, x: 0, y: 0, absolute: true, fill: '#00000066', name: 'overlay'
+  });
+
+  const modal = frame(overlay, {
+    w: MOBILE_W - 24, h: 'hug', x: 12, y: 150, absolute: true,
+    layout: 'vertical', gap: 16, pad: 20, fill: T.surface, stroke: T.border, radius: 4,
+    shadow: SHADOW_MODAL, name: 'Modal/Batalkan Nota Dinas'
+  });
+  setP([modal], { sizingV: 'hug' });
+
+  txt(modal, 'Batalkan Nota Dinas', 'h2', T.text);
+  paragraph(modal,
+    'Nomor 100/4/XI/2026 akan ditandai Dibatalkan. Nomor tetap tercatat pada riwayat dan tidak dapat dipakai ulang.',
+    'body', T.text, 'fill');
+  textArea(modal, {
+    label: 'Alasan Pembatalan', required: true, rows: 3,
+    placeholder: 'Contoh: nomor salah ambil, nota dinas tidak jadi diterbitkan'
+  });
+  alertBox(modal, {
+    tone: 'dan',
+    message: 'Tidak ada penghapusan permanen. Waktu dan pengguna yang membatalkan tercatat pada audit log.'
+  });
+
+  button(modal, 'Batalkan Nota Dinas', { variant: 'danger', width: 'fill' });
+  button(modal, 'Tidak Jadi', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ---- 72-75 · Kartu tabel mobile untuk keadaan (kosong, memuat, gagal) */
+/* Struktur sama dengan daftar mobile (frame 43): toolbar, kepala tabel 1128px di dalam
+   wadah bergulir 328px. Hanya isi barisnya yang diganti keadaan. Kolom memakai
+   SURAT_MASUK_COLS supaya keadaan tidak punya kolom berbeda dari layar isi. */
+function mobileListCard(parent, { name, state, emptyText, emptyDetail }) {
+  const card = frame(parent, {
+    w: 'fill', h: 'fill', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name
+  });
+
+  /* Saat data gagal dimuat, pencarian dan filter disembunyikan (UI_UX 6). */
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+
+  if (state === 'gagal') {
+    txt(bar, name, 'h3', T.text);
+  } else {
+    const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+    icon(search, 'search', 16, T.muted);
+    txt(search, 'Cari surat', 'body', T.muted);
+
+    const filterBtn = frame(bar, {
+      w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+    });
+    icon(filterBtn, 'filter', 16, T.text);
+  }
+
+  const cols = SURAT_MASUK_COLS();
+  if (state === 'memuat') {
+    /* Kerangka abu-abu datar, ikut tinggi baris 56px seperti daftar mobile. */
+    const scroller = frame(card, { w: 'fill', h: 'fill', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+    const table = frame(scroller, { w: 1128, h: 'fill', layout: 'vertical', name: 'Tabel' });
+    const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+    cols.forEach(c => {
+      const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+      txt(cell, c.l, 'th', T.muted);
+    });
+    const body = frame(table, { w: 'fill', h: 'fill', layout: 'vertical', name: 'tbody' });
+    for (let i = 0; i < 8; i++) {
+      const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row-kerangka' });
+      setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+      cols.forEach(c => {
+        const cell = frame(row, { w: c.w, h: 12, layout: 'horizontal' });
+        rect(cell, { w: Math.min(c.w - 16, 96), h: 12, fill: T.border, radius: 4, name: 'kerangka' });
+      });
+    }
+    txt(body, 'Memuat data…', 'helper', T.muted, { sizingH: 'fill', textAlign: 'center' });
+    return card;
+  }
+
+  /* Kosong dan gagal: pesan tengah selebar wadah 328px, bukan selebar tabel 1128px. */
+  const holder = frame(card, {
+    w: 'fill', h: 'fill', layout: 'vertical', gap: 12, crossAlign: 'center',
+    mainAlign: 'center', pad: 24, name: `keadaan/${state}`
+  });
+  if (state === 'gagal') {
+    icon(holder, 'alert-triangle', 24, T.danFg);
+    txt(holder, 'Data tidak dapat dimuat. Silakan coba lagi.', 'body', T.danFg, { textAlign: 'center' });
+    button(holder, 'Coba Lagi', { variant: 'secondary', iconName: 'refresh-cw' });
+  } else {
+    txt(holder, emptyText || 'Belum ada data.', 'body', T.text, { textAlign: 'center' });
+    if (emptyDetail) {
+      paragraph(holder, emptyDetail, 'helper', T.muted, 'fill');
+      button(holder, 'Atur Ulang Filter', { variant: 'secondary' });
+    }
+  }
+  return card;
+}
+
+function mobileStateShell({ x, y, name, state, emptyText, emptyDetail }) {
+  const { content } = screenShell({
+    x, y, name, crumb: crumbText(['E-Surat', 'Surat Masuk']), active: 'masuk', mobile: true
+  });
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Surat Masuk', 'h1', T.text);
+  button(head, 'Tambah Surat Masuk', { iconName: 'plus', width: 'fill' });
+  mobileListCard(content, { name: 'Daftar Surat Masuk', state, emptyText, emptyDetail });
+  return content;
+}
+
+export function mobileKeadaanKosong({ x = 0, y = 0 } = {}) {
+  return mobileStateShell({
+    x, y, name: '72 · Mobile, Keadaan Kosong',
+    state: 'kosong', emptyText: 'Belum ada data surat masuk.'
+  });
+}
+
+export function mobileKeadaanKosongFilter({ x = 0, y = 0 } = {}) {
+  return mobileStateShell({
+    x, y, name: '73 · Mobile, Keadaan Kosong Filter Aktif',
+    state: 'kosong',
+    emptyText: 'Tidak ada data yang sesuai dengan pencarian.',
+    emptyDetail: 'Filter yang dipakai: Asal Surat Instansi Contoh 9, status Menunggu.'
+  });
+}
+
+export function mobileKeadaanMemuat({ x = 0, y = 0 } = {}) {
+  return mobileStateShell({ x, y, name: '74 · Mobile, Keadaan Memuat', state: 'memuat' });
+}
+
+export function mobileKeadaanGagal({ x = 0, y = 0 } = {}) {
+  return mobileStateShell({ x, y, name: '75 · Mobile, Keadaan Gagal', state: 'gagal' });
+}
+
+/* ---- 76 · Mobile: Keadaan Validasi Gagal */
+export function mobileKeadaanValidasi({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '76 · Mobile, Keadaan Validasi Gagal',
+    crumb: crumbText(['E-Surat', 'Surat Masuk', 'Tambah']), active: 'masuk', mobile: true
+  });
+
+  txt(content, 'Tambah Surat Masuk', 'h1', T.text);
+
+  const summary = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 4, pad: [12, 16, 12, 16],
+    fill: T.danBg, radius: 4, name: 'Ringkasan Galat'
+  });
+  setP([summary], { sizingV: 'hug' });
+  rect(summary, { w: 3, h: 'fill', fill: T.danBorder, x: 0, y: 0, absolute: true, name: 'alert-bar' });
+  txt(summary, '3 isian perlu diperbaiki sebelum disimpan.', 'body', T.danFg);
+  ['Nomor Surat wajib diisi.', 'Asal Surat wajib diisi.', 'File Surat wajib diunggah.'].forEach(l => {
+    txt(summary, `- ${l}`, 'helper', T.danFg);
+  });
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Data Surat'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Surat', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  /* Field pertama yang salah menerima cincin fokus 2px (UI_UX 4.2). */
+  field(card, { label: 'Nomor Agenda', value: '0150', required: true, wide: true });
+  field(card, { label: 'Nomor Surat', required: true, error: 'Nomor Surat wajib diisi.', focus: true, wide: true });
+  field(card, { label: 'Tanggal Surat', value: '24 November 2026', required: true, wide: true });
+  field(card, { label: 'Tanggal Diterima', value: '24 November 2026', required: true, wide: true });
+  field(card, { label: 'Asal Surat', required: true, error: 'Asal Surat wajib diisi.', wide: true });
+  field(card, { label: 'Perihal', placeholder: 'Ringkasan isi surat', required: true, wide: true });
+
+  const docCard = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Dokumen'
+  });
+  setP([docCard], { sizingV: 'hug' });
+  txt(docCard, 'Dokumen Surat', 'h3', T.text);
+
+  const uploadWrap = frame(docCard, { w: 'fill', h: 'hug', layout: 'vertical', gap: 6, name: 'field/File Surat' });
+  setP([uploadWrap], { sizingV: 'hug' });
+  const upLab = frame(uploadWrap, { w: 'fill', h: 18, layout: 'horizontal', gap: 2, crossAlign: 'center' });
+  txt(upLab, 'File Surat', 'label', T.text);
+  txt(upLab, '*', 'label', T.danFg);
+  const drop = frame(uploadWrap, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 8, pad: 16, crossAlign: 'center',
+    fill: T.surfaceAlt, stroke: T.danBorder, radius: 4, name: 'upload-area-galat'
+  });
+  setP([drop], { sizingV: 'hug' });
+  setP([drop], { dashes: [4, 4] });
+  icon(drop, 'file-text', 20, T.muted);
+  txt(drop, 'Berkas PDF, maksimal 10 MB.', 'helper', T.muted);
+  button(drop, 'Pilih File', { variant: 'secondary' });
+  txt(uploadWrap, 'File Surat wajib diunggah.', 'helper', T.danFg);
+
+  button(content, 'Simpan', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+/* ---- 77 · Mobile: Keadaan Tidak Berwenang */
+export function mobileKeadaanTidakBerwenang({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '77 · Mobile, Keadaan Tidak Berwenang',
+    crumb: 'Pengguna & Hak Akses', active: null, mobile: true,
+    user: { name: 'Pegawai Contoh 9', role: 'Staf' }, pengguna: false
+  });
+
+  const holder = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', gap: 12, crossAlign: 'center',
+    mainAlign: 'center', name: 'tidak-berwenang'
+  });
+  icon(holder, 'lock', 24, T.muted);
+  txt(holder, 'Anda tidak memiliki akses ke halaman ini.', 'h2', T.text, { textAlign: 'center' });
+  paragraph(holder, 'Hubungi Admin Utama bila akses ini memang diperlukan.', 'body', T.muted, 300);
+  button(holder, 'Kembali ke Dashboard', { variant: 'secondary', iconName: 'arrow-left', width: 'fill' });
+
+  return content;
+}
+
+/* ---- 78 · Mobile: Keadaan Tidak Ditemukan */
+export function mobileKeadaanTidakDitemukan({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '78 · Mobile, Keadaan Tidak Ditemukan',
+    crumb: crumbText(['E-Surat', 'Surat Masuk', 'Detail']), mobile: true
+  });
+
+  const holder = frame(content, {
+    w: 'fill', h: 'fill', layout: 'vertical', gap: 12, crossAlign: 'center',
+    mainAlign: 'center', name: 'tidak-ditemukan'
+  });
+  txt(holder, 'Data tidak ditemukan.', 'h2', T.text, { textAlign: 'center' });
+  paragraph(holder, 'Data yang Anda buka mungkin sudah dihapus atau alamatnya salah.', 'body', T.muted, 300);
+  button(holder, 'Kembali ke Daftar Surat Masuk', { variant: 'secondary', iconName: 'arrow-left', width: 'fill' });
 
   return content;
 }
