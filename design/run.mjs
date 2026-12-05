@@ -17,7 +17,8 @@ import {
   mobileDashboard, mobileLogin, mobileDashboardAtasan, mobileDashboardStaf,
   mobileSuratKeluarDaftar, mobileSuratKeluarBuatNomor, mobileSuratKeluarNomor,
   mobileSuratKeluarLengkapi, mobileSuratKeluarDetail,
-  mobileNotaDinasDaftar, mobileNotaDinasTambah, mobileNotaDinasDetail
+  mobileNotaDinasDaftar, mobileNotaDinasTambah, mobileNotaDinasDetail,
+  mobilePegawaiDaftar, mobilePegawaiDetail, mobilePegawaiTambah
 } from './build.mjs';
 
 /* Tata letak kanvas, disusun per tahap supaya mudah ditelusuri.
@@ -216,6 +217,15 @@ const yMobNotaDetail = nextRow();
 mobileNotaDinasDaftar({ x: COL_LEFT, y: yMobNotaDaftar });
 mobileNotaDinasTambah({ x: COL_LEFT, y: yMobNotaTambah });
 mobileNotaDinasDetail({ x: COL_LEFT, y: yMobNotaDetail });
+
+/* Modul Pegawai versi mobile: daftar, detail, tambah. */
+const yMobPegawaiDaftar = nextRow();
+const yMobPegawaiDetail = nextRow();
+const yMobPegawaiTambah = nextRow();
+
+mobilePegawaiDaftar({ x: COL_LEFT, y: yMobPegawaiDaftar });
+mobilePegawaiDetail({ x: COL_LEFT, y: yMobPegawaiDetail });
+mobilePegawaiTambah({ x: COL_LEFT, y: yMobPegawaiTambah });
 
 /* --- Kolom kanan: rujukan --- */
 tokens({ x: COL_RIGHT, y: 0 });

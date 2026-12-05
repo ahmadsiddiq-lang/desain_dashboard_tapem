@@ -4409,6 +4409,213 @@ export function mobileNotaDinasDetail({ x = 0, y = 0 } = {}) {
 }
 
 
+/* ========================= 60 · Mobile: Daftar Pegawai */
+/* Kolom persis PRD 5.2.A, sama dengan frame 07. Tabel tetap 1128px di dalam wadah
+   bergulir 328px; memaksa 8 kolom ke 328px akan memotong nama dan NIP. */
+export function mobilePegawaiDaftar({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '60 · Mobile, Daftar Pegawai',
+    crumb: 'Daftar Pegawai', active: 'pegawai', mobile: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Daftar Pegawai', 'h1', T.text);
+  button(head, 'Tambah Pegawai', { iconName: 'plus', width: 'fill' });
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', fill: T.surface, stroke: T.border,
+    radius: 4, clip: true, name: 'Tabel Pegawai'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const bar = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'toolbar' });
+  setP([bar], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  const search = frame(bar, { w: 'fill', h: 36, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surface, stroke: T.border, radius: 4, name: 'search' });
+  icon(search, 'search', 16, T.muted);
+  txt(search, 'Cari nama atau NIP', 'body', T.muted);
+  const filterBtn = frame(bar, {
+    w: 36, h: 36, layout: 'horizontal', crossAlign: 'center', mainAlign: 'center',
+    fill: T.surface, stroke: T.border, radius: 4, name: 'button/Filter'
+  });
+  icon(filterBtn, 'filter', 16, T.text);
+
+  const scroller = frame(card, { w: 'fill', h: 'hug', layout: 'vertical', clip: true, name: 'tabel-gulir' });
+  setP([scroller], { sizingV: 'hug' });
+  const table = frame(scroller, { w: 1128, h: 'hug', layout: 'vertical', name: 'Tabel' });
+  setP([table], { sizingV: 'hug' });
+
+  const cols = [
+    { l: 'Nama Lengkap', w: 200 },
+    { l: 'NIP', w: 148 },
+    { l: 'Jabatan', w: 170 },
+    { l: 'Pangkat/Golongan', w: 132 },
+    { l: 'No. WhatsApp', w: 128 },
+    { l: 'Status Kepegawaian', w: 140 },
+    { l: 'Status Akun', w: 140 },
+    { l: 'Aksi', w: 70, align: 'right' }
+  ];
+
+  const thead = frame(table, { w: 'fill', h: 34, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', fill: T.surfaceAlt, name: 'thead' });
+  cols.forEach(c => {
+    const cell = frame(thead, { w: c.w, h: 16, layout: 'horizontal' });
+    txt(cell, c.l, 'th', T.muted);
+  });
+
+  const body = frame(table, { w: 'fill', h: 'hug', layout: 'vertical', name: 'tbody' });
+  setP([body], { sizingV: 'hug' });
+
+  /* Lima baris cukup untuk menunjukkan gulir mendatar dan ketiga status akun. */
+  const mrows = [
+    ['Pegawai Contoh 1', '198501 202001 1 001', 'Administrator Sistem', 'III/a', '0812-0000-0001', 'Tetap', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 2', '198702 202012 1 002', 'Pengelola Persuratan', 'III/b', '0812-0000-0002', 'Tetap', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 6', '199507 202301 1 006', 'Staf Teknis', 'II/b', '0812-0000-0006', 'Kontrak', tag('Belum Ada Akun', 'neutral')],
+    ['Pegawai Contoh 9', '199311 202103 1 009', 'Staf Persuratan', 'II/c', '0812-0000-0009', 'Kontrak', tag('Aktif', 'ok')],
+    ['Pegawai Contoh 10', '199612 202401 1 010', 'Staf Magang', '-', '0812-0000-0010', 'Kontrak', tag('Nonaktif', 'neutral')]
+  ];
+
+  mrows.forEach(cells => {
+    const row = frame(body, { w: 'fill', h: 56, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center', name: 'row' });
+    setP([row], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeBottomWeight: 1, strokeTopWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+    cells
+      .map((v, i) => (typeof v !== 'string' ? v : { v, style: 'bodySm', color: i === 1 ? T.muted : T.text }))
+      .forEach((raw, i) => tableCell(row, raw, cols[i]));
+    tableCell(row, act(), cols[7]);
+  });
+
+  const hint = frame(card, {
+    w: 'fill', h: 32, layout: 'horizontal', gap: 6, pad: [0, 12, 0, 12], crossAlign: 'center',
+    fill: T.surfaceAlt, name: 'petunjuk-gulir'
+  });
+  setP([hint], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(hint, 'Geser ke samping untuk melihat kolom lain.', 'helper', T.muted);
+  frame(hint, { w: 'fill', h: 1 });
+  icon(hint, 'chevron-right', 16, T.muted);
+
+  const foot = frame(card, { w: 'fill', h: 56, layout: 'horizontal', gap: 8, pad: [0, 12, 0, 12], crossAlign: 'center', name: 'table-foot' });
+  setP([foot], { stroke: T.border, strokeWeight: 1, strokeAlign: 'inside', strokeTopWeight: 1, strokeBottomWeight: 0, strokeLeftWeight: 0, strokeRightWeight: 0 });
+  txt(foot, '1-10 dari 37', 'helper', T.muted, num());
+  frame(foot, { w: 'fill', h: 1 });
+  ['Sebelumnya', 'Berikutnya'].forEach((label, i) => {
+    const b = frame(foot, {
+      w: 1, h: 40, layout: 'horizontal', pad: [0, 12, 0, 12], crossAlign: 'center',
+      fill: T.surface, stroke: T.border, radius: 4, name: `page/${label}`
+    });
+    setP([b], { sizingH: 'hug' });
+    txt(b, label, 'label', i === 0 ? T.muted : T.text);
+  });
+
+  return content;
+}
+
+/* ========================== 61 · Mobile: Detail Pegawai */
+/* Empat kartu (UI_UX 5.7) ditumpuk satu kolom. Label dipersempit dari 180px menjadi
+   108px karena kartu hanya 328px; nilai tetap membungkus. */
+export function mobilePegawaiDetail({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '61 · Mobile, Detail Pegawai',
+    crumb: crumbText(['Daftar Pegawai', 'Detail']), active: 'pegawai', mobile: true
+  });
+
+  const head = frame(content, { w: 'fill', h: 'hug', layout: 'vertical', gap: 12, name: 'PageHeader' });
+  setP([head], { sizingV: 'hug' });
+  txt(head, 'Pegawai Contoh 3', 'h1', T.text);
+  button(head, 'Ubah Data', { variant: 'secondary', iconName: 'pencil', width: 'fill' });
+
+  const detail = { labelW: 108, gap: 8 };
+  infoCard(content, 'Identitas Pegawai', [
+    ['Nama Lengkap', 'Pegawai Contoh 3'],
+    ['NIP', '199003 202101 1 003'],
+    ['Tempat Lahir', 'Kota Contoh'],
+    ['Tanggal Lahir', '12 Maret 1990'],
+    ['Jenis Kelamin', 'Laki-laki']
+  ], detail);
+
+  infoCard(content, 'Informasi Kepegawaian', [
+    ['Jabatan', 'Analis Kepegawaian'],
+    ['Pangkat', 'Penata Muda'],
+    ['Golongan', 'III/a'],
+    ['Unit Kerja', 'Sekretariat'],
+    ['Status Kepegawaian', 'Tetap']
+  ], detail);
+
+  infoCard(content, 'Informasi Kontak', [
+    ['Nomor Telepon', '0812-0000-0003'],
+    ['Nomor WhatsApp', '0812-0000-0003'],
+    ['Email', 'pegawai.contoh3@contoh.go.id']
+  ], detail);
+
+  infoCard(content, 'Informasi Akun', [
+    ['Username', 'pegawai.contoh3'],
+    ['Role', 'Staf'],
+    ['Status Akun', 'Aktif', 'ok']
+  ], detail);
+
+  return content;
+}
+
+/* ========================== 62 · Mobile: Tambah Pegawai */
+/* Form satu kolom. Kotak Hubungan Akun (PRD 5.2.D) tetap ada dengan tiga pilihan,
+   ditumpuk vertikal karena tiga pilihan sejajar tidak muat di 328px. */
+export function mobilePegawaiTambah({ x = 0, y = 0 } = {}) {
+  const { content } = screenShell({
+    x, y, name: '62 · Mobile, Tambah Pegawai',
+    crumb: crumbText(['Daftar Pegawai', 'Tambah']), active: 'pegawai', mobile: true
+  });
+
+  txt(content, 'Tambah Pegawai', 'h1', T.text);
+
+  const card = frame(content, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surface, stroke: T.border, radius: 4, name: 'Kartu Form Pegawai'
+  });
+  setP([card], { sizingV: 'hug' });
+
+  const cardHead = frame(card, { w: 'fill', h: 24, layout: 'horizontal', crossAlign: 'center' });
+  txt(cardHead, 'Data Pegawai', 'h3', T.text);
+  frame(cardHead, { w: 'fill', h: 1 });
+  txt(cardHead, '* wajib', 'helper', T.muted);
+
+  field(card, { label: 'Nama Lengkap', placeholder: 'Nama lengkap pegawai', required: true, wide: true });
+  field(card, { label: 'NIP', placeholder: '18 digit tanpa spasi', required: true, wide: true });
+  field(card, { label: 'Tempat Lahir', placeholder: 'Kota kelahiran', wide: true });
+  field(card, { label: 'Tanggal Lahir', placeholder: 'DD MMMM YYYY', wide: true });
+  selectField(card, { label: 'Jenis Kelamin', placeholder: 'Pilih' });
+  field(card, { label: 'Nomor WhatsApp', placeholder: '08xx-xxxx-xxxx', required: true, wide: true });
+  field(card, { label: 'Jabatan', placeholder: 'Nama jabatan', required: true, wide: true });
+  field(card, { label: 'Pangkat', placeholder: 'Contoh: Penata Muda', wide: true });
+  field(card, { label: 'Golongan', placeholder: 'Contoh: III/a', wide: true });
+  field(card, { label: 'Unit Kerja', placeholder: 'Nama unit kerja', wide: true });
+  selectField(card, { label: 'Status Kepegawaian', placeholder: 'Pilih' });
+  field(card, { label: 'Email', placeholder: 'nama@instansi.go.id', wide: true });
+
+  /* Hubungan akun: tiga pilihan ditumpuk, bukan sejajar seperti desktop. */
+  const account = frame(card, {
+    w: 'fill', h: 'hug', layout: 'vertical', gap: 12, pad: 16,
+    fill: T.surfaceAlt, stroke: T.border, radius: 4, name: 'Hubungan Akun'
+  });
+  setP([account], { sizingV: 'hug' });
+  txt(account, 'Akun Aplikasi', 'h3', T.text);
+  paragraph(account,
+    'Data pegawai tidak harus memiliki akun login. Pilih salah satu bila akun diperlukan.',
+    'helper', T.muted, 'fill');
+
+  [['Buat akun baru', true], ['Hubungkan dengan akun', false], ['Tanpa akun', false]].forEach(([label, chosen]) => {
+    const opt = frame(account, { w: 'fill', h: 24, layout: 'horizontal', gap: 8, crossAlign: 'center', name: `opsi/${label}` });
+    frame(opt, {
+      w: 16, h: 16, layout: 'horizontal', fill: chosen ? T.primary : T.surface,
+      stroke: chosen ? undefined : T.borderStrong, radius: 4, name: 'radio'
+    });
+    txt(opt, label, 'body', T.text);
+  });
+
+  button(content, 'Simpan', { width: 'fill' });
+  button(content, 'Batal', { variant: 'secondary', width: 'fill' });
+
+  return content;
+}
+
+
 /* ==================================================== 00 · Token sheet */
 export function tokens({ x = 1520, y = 0 } = {}) {
   const card = frame(null, {

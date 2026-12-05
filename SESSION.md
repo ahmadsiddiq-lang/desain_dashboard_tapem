@@ -8,8 +8,8 @@ Dokumen kerja untuk melacak desain yang sudah dibuat. Acuan pengembangan: `PRD.m
 dan `UI_UX.md`. Alur kerja per pengguna ada di `WORKFLOW.md`.
 Alat: FigCraft (MCP), berkas `dashboard-tapem.figcraft`.
 
-Status: **Tahap 13 (versi mobile) selesai untuk lima kelompok, termasuk dua modul lengkap
-(Surat Keluar, Nota Dinas). Delapan belas layar mobile tersedia.**
+Status: **Tahap 13 (versi mobile) selesai untuk enam kelompok, termasuk tiga modul lengkap
+(Surat Keluar, Nota Dinas, Pegawai). Dua puluh satu layar mobile tersedia.**
 
 ---
 
@@ -911,6 +911,9 @@ tersulit untuk layar sempit.
 | `57 · Mobile, Nota Dinas Daftar` | Tabel 1128px bergulir, nomor Romawi |
 | `58 · Mobile, Nota Dinas Tambah` | Form satu kolom, ketentuan penomoran sebagai alert |
 | `59 · Mobile, Nota Dinas Detail` | Informasi, dokumen lewat Buka Dokumen, pembatalan |
+| `60 · Mobile, Daftar Pegawai` | Tabel 1128px bergulir, lima baris tiga status akun |
+| `61 · Mobile, Detail Pegawai` | Empat kartu ditumpuk, label 108px |
+| `62 · Mobile, Tambah Pegawai` | Form satu kolom, pilihan akun ditumpuk |
 
 ### Yang berubah dibanding versi desktop
 
@@ -1095,11 +1098,28 @@ tumbuh antara 867 dan 1075px.
 Cacat ini tertangkap karena setiap frame mobile diperiksa ulang setelah perubahan, bukan hanya
 frame 53 yang dilaporkan. Tanpa pemeriksaan itu, tiga layar daftar akan dikirim dalam keadaan kosong.
 
+
+### Kelompok ketujuh: modul Pegawai
+
+| Hal | Keputusan |
+|---|---|
+| Daftar | kolom persis PRD 5.2.A, tabel 1128px dalam wadah bergulir; 5 baris mewakili tiga status akun |
+| Detail | empat kartu ditumpuk; label dipersempit dari 180px ke 108px karena kartu hanya 328px, nilai tetap membungkus |
+| Tambah | semua field satu kolom; tiga pilihan hubungan akun **ditumpuk vertikal**, karena sejajar tidak muat di 328px |
+| Tombol utama | selebar penuh di ketiga layar |
+
+### Verifikasi
+
+- `verify.mjs`: 65 frame, tidak ada tabrakan, tidak ada teks melewati kotak.
+- Audit simpul: 21 frame mobile, tidak ada yang runtuh.
+- Regresi: **44 frame desktop identik piksel per piksel**.
+- Tombol Simpan dan Batal di form terlihat penuh, berkat tinggi frame yang mengikuti isi.
+
 ### Sisa pekerjaan mobile
 
 Kelima layar ini adalah kelompok pertama yang mewakili pola utama: daftar, navigasi, form, detail,
-dan filter. Surat Keluar dan Nota Dinas kini lengkap. Yang belum punya versi mobile: modul pegawai,
-pengguna, disposisi, keadaan kosong dan galat, serta panel filter modul selain surat masuk.
+dan filter. Surat Keluar dan Nota Dinas kini lengkap. Yang belum punya versi mobile: modul pengguna, disposisi, keadaan kosong dan galat,
+serta panel filter modul selain surat masuk.
 
 Delapan layar yang ada mewakili semua pola: navigasi, daftar bergulir, form, detail, filter,
 ringkasan, dan autentikasi. Sisanya mengikuti pola yang sama, jadi dapat dikerjakan per modul
